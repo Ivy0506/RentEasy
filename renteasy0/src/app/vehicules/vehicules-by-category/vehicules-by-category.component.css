@@ -1,0 +1,53 @@
+.category-section {
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+}
+
+.category-section h2 {
+  color: #333;
+  border-bottom: 2px solid #007bff;
+  padding-bottom: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.card {
+  transition: transform 0.2s;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.card-img-top {
+  height: 200px;
+  object-fit: cover;
+}
+
+.btn-link {
+  color: #dc3545;
+}
+
+.btn-link:hover {
+  color: #c82333;
+}
+
+.bi-heart-fill {
+  color: #dc3545;
+}
+
+.bi-heart {
+  color: #6c757d;
+}
+
+.list-unstyled li {
+  margin-bottom: 0.5rem;
+}
+
+.list-unstyled i {
+  margin-right: 0.5rem;
+  color: #6c757d;
+} 

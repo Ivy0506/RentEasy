@@ -1,0 +1,43 @@
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-12">
+      <c-card>
+        <c-card-header>
+          <strong>Statistiques des Agences</strong>
+        </c-card-header>
+        <c-card-body>
+          <div class="row">
+            <div class="col-md-6">
+              <c-chart
+                type="pie"
+                [data]="chartData"
+                [options]="chartOptions">
+              </c-chart>
+            </div>
+            <div class="col-md-6">
+              <div class="stats-summary">
+                <h4>Résumé</h4>
+                <div class="stats-item">
+                  <span class="label">Total des Agences:</span>
+                  <span class="value">{{totalAgencies}}</span>
+                </div>
+                <div class="stats-item">
+                  <span class="label">Agences Actives:</span>
+                  <span class="value text-success">{{activeAgencies}}</span>
+                </div>
+                <div class="stats-item">
+                  <span class="label">Agences Inactives:</span>
+                  <span class="value text-danger">{{inactiveAgencies}}</span>
+                </div>
+                <div class="stats-item">
+                  <span class="label">Taux d'Activité:</span>
+                  <span class="value">{{totalAgencies ? ((activeAgencies / totalAgencies) * 100).toFixed(1) : 0}}%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </c-card-body>
+      </c-card>
+    </div>
+  </div>
+</div> 

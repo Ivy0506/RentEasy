@@ -1,0 +1,184 @@
+<div class="container mt-4">
+  <h1 class="mb-4">Nos Véhicules</h1>
+
+  <!-- Filtres -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <h5 class="card-title">Filtres</h5>
+      <div class="row g-3">
+        <div class="col-md-3">
+          <label class="form-label">Catégorie</label>
+          <select class="form-select" 
+                  [(ngModel)]="filters.categorieId" 
+                  (change)="onFilterChange()" 
+                  [ngClass]="{'active-filter': filters.categorieId}">
+            <option [ngValue]="undefined">Toutes les catégories</option>
+            <option *ngFor="let categorie of categories" [value]="categorie.id">
+              {{ categorie.nom }}
+            </option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Marque</label>
+          <select class="form-select" 
+                  [(ngModel)]="filters.marque" 
+                  (change)="onFilterChange()" 
+                  [disabled]="marques.length === 0"
+                  [ngClass]="{'active-filter': filters.marque}">
+            <option [ngValue]="undefined">Toutes les marques</option>
+            <option *ngFor="let marque of marques" [ngValue]="marque">{{ marque.nom }}</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Modèle</label>
+          <select class="form-select" 
+                  [(ngModel)]="filters.modele" 
+                  (change)="onFilterChange()" 
+                  [disabled]="modelesDisponibles.length === 0 || !filters.marque"
+                  [ngClass]="{'active-filter': filters.modele}">
+            <option [ngValue]="undefined">Tous les modèles</option>
+            <option *ngFor="let modele of modelesDisponibles" [ngValue]="modele">{{ modele.nom }}</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Carburant</label>
+          <select class="form-select" 
+                  [(ngModel)]="filters.carburant" 
+                  (change)="onFilterChange()"
+                  [disabled]="carburantsDisponibles.length === 0"
+                  [ngClass]="{'active-filter': filters.carburant}">
+            <option [ngValue]="undefined">Tous les carburants</option>
+            <option *ngFor="let carburant of carburantsDisponibles" [value]="carburant">{{ carburant }}</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Prix minimum</label>
+          <input type="number" class="form-control" 
+                 [(ngModel)]="filters.minTarif" 
+                 (input)="onFilterChange()" placeholder="Prix min"
+                 [ngClass]="{'active-filter': filters.minTarif !== undefined && filters.minTarif !== null}">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Prix maximum</label>
+          <input type="number" class="form-control" 
+                 [(ngModel)]="filters.maxTarif" 
+                 (input)="onFilterChange()" placeholder="Prix max"
+                 [ngClass]="{'active-filter': filters.maxTarif !== undefined && filters.maxTarif !== null}">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Année minimum</label>
+          <input type="number" class="form-control" 
+                 [(ngModel)]="filters.minAnnee" 
+                 (input)="onFilterChange()" placeholder="Année min"
+                 [ngClass]="{'active-filter': filters.minAnnee !== undefined && filters.minAnnee !== null}">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Année maximum</label>
+          <input type="number" class="form-control" 
+                 [(ngModel)]="filters.maxAnnee" 
+                 (input)="onFilterChange()" placeholder="Année max"
+                 [ngClass]="{'active-filter': filters.maxAnnee !== undefined && filters.maxAnnee !== null}">
+        </div>
+        <div class="col-12">
+          <button class="btn btn-secondary" (click)="resetFilters()">Réinitialiser les filtres</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tri -->
+  <div class="d-flex justify-content-end mb-3">
+    <div class="btn-group">
+      <button *ngFor="let option of sortOptions" 
+              class="btn btn-outline-primary"
+              [class.active]="currentSort.field === option.field"
+              (click)="onSortChange(option.field)">
+        {{ option.label }}
+        <i *ngIf="currentSort.field === option.field" 
+           class="bi" 
+           [class.bi-sort-up]="currentSort.direction === 'asc'"
+           [class.bi-sort-down]="currentSort.direction === 'desc'">
+        </i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Message d'erreur -->
+  <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+
+  <!-- Liste des véhicules par catégorie -->
+  <ng-container *ngIf="!loading && filteredVehicules && filteredVehicules.length > 0">
+    <div *ngFor="let categorie of categories" class="mb-5">
+      <ng-container *ngIf="vehiculesByCategorie && vehiculesByCategorie[categorie.id] && vehiculesByCategorie[categorie.id].length > 0">
+        <h2 class="mb-4">{{ categorie.nom }}</h2>
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+          <div *ngFor="let vehicule of vehiculesByCategorie[categorie.id]" class="col">
+            <div class="card h-100 position-relative">
+              <!-- Badge de promotion -->
+              <div *ngIf="vehiculeEnPromotion(vehicule)" class="position-absolute top-0 end-0 m-2 p-2 badge bg-danger">
+                -{{ vehicule.pourcentageReduction }}%
+              </div>
+              
+              <img [src]="vehicule.imageUrl" class="card-img-top" [alt]="getVehiculeAltText(vehicule)">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                  <h5 class="card-title">{{ getMarqueName(vehicule) }} {{ getModeleName(vehicule) }}</h5>
+                  <button class="btn btn-link p-0" (click)="toggleFavori(vehicule.id)">
+                    <i class="bi" [class.bi-heart-fill]="isFavori(vehicule.id)" [class.bi-heart]="!isFavori(vehicule.id)"></i>
+                  </button>
+                </div>
+                <ul class="list-unstyled">
+                  <li><i class="bi bi-calendar"></i> {{ vehicule.annee }}</li>
+                  <li><i class="bi bi-fuel-pump"></i> {{ vehicule.carburant }}</li>
+                  <li><i class="bi bi-gear"></i> {{ vehicule.transmission }}</li>
+                  <li><i class="bi bi-speedometer2"></i> {{ vehicule.kilometrage }} km</li>
+                </ul>
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                  <!-- Prix avec promotion -->
+                  <div *ngIf="vehiculeEnPromotion(vehicule)" class="d-flex flex-column">
+                    <span class="text-muted text-decoration-line-through">{{ vehicule.prixOriginal }} DT/jour</span>
+                    <span class="h5 mb-0 text-danger">{{ vehicule.prixPromo }} DT/jour</span>
+                  </div>
+                  <!-- Prix normal -->
+                  <span *ngIf="!vehiculeEnPromotion(vehicule)" class="h5 mb-0">{{ vehicule.tarifJournalier }} DT/jour</span>
+                  
+                  <a [routerLink]="['/vehicules', vehicule.id]" class="btn btn-primary">Voir détails</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+  </ng-container>
+
+  <!-- État de chargement -->
+  <div *ngIf="loading" class="text-center my-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+  </div>
+
+  <!-- Message si aucun véhicule -->
+  <div *ngIf="!loading && (!filteredVehicules || filteredVehicules.length === 0)" class="alert alert-info">
+    <span *ngIf="!areFiltersActive">Aucun véhicule disponible pour le moment.</span>
+    <span *ngIf="areFiltersActive">Aucun véhicule ne correspond à vos critères de recherche. Essayez de modifier ou de réinitialiser les filtres.</span>
+  </div>
+
+  <!-- Pagination -->
+  <nav *ngIf="!loading && totalItems > itemsPerPage && filteredVehicules && filteredVehicules.length > 0" class="mt-4">
+    <ul class="pagination justify-content-center">
+      <li class="page-item" [class.disabled]="currentPage === 1">
+        <a class="page-link" href="#" (click)="onPageChange(currentPage - 1); $event.preventDefault()">Précédent</a>
+      </li>
+      <li *ngFor="let page of [].constructor(Math.ceil(totalItems / itemsPerPage)); let i = index" 
+          class="page-item" 
+          [class.active]="currentPage === i + 1">
+        <a class="page-link" href="#" (click)="onPageChange(i + 1); $event.preventDefault()">{{ i + 1 }}</a>
+      </li>
+      <li class="page-item" [class.disabled]="currentPage === Math.ceil(totalItems / itemsPerPage)">
+        <a class="page-link" href="#" (click)="onPageChange(currentPage + 1); $event.preventDefault()">Suivant</a>
+      </li>
+    </ul>
+  </nav>
+</div> 

@@ -1,0 +1,64 @@
+<!-- src/app/messages/conversation/conversation.component.html -->
+<div class="container mt-4">
+  <button class="btn btn-outline-secondary mb-3" (click)="goBack()">
+    <i class="bi bi-arrow-left"></i> Retour aux messages
+  </button>
+
+  <h2 class="mb-4">Conversation</h2>
+
+  <!-- Alert messages -->
+  <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+
+  <!-- Loading state -->
+  <div *ngIf="loading" class="text-center my-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+  </div>
+
+  <!-- Conversation thread -->
+  <ng-container *ngIf="!loading && !error">
+    <div class="message-thread mb-4" #messagesContainer>
+      <div *ngIf="conversation.length === 0" class="alert alert-info">
+        Aucun message dans cette conversation.
+      </div>
+      <div *ngFor="let message of conversation; trackBy: trackByMessageId" 
+           class="message-item" 
+           [ngClass]="{'sent': isSentByCurrentUser(message), 'received': !isSentByCurrentUser(message)}">
+        <div class="message-bubble">
+          <div class="message-header">
+            <span class="message-sender">
+              <i class="bi bi-person-circle"></i>
+              {{ getSenderName(message) }}
+            </span>
+            <span class="message-date" *ngIf="message.dateEnvoi">
+              {{ message.dateEnvoi | date:'short' }}
+            </span>
+          </div>
+          <p class="message-content">{{ message.contenu || '' }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reply form -->
+    <div class="reply-form">
+      <form (ngSubmit)="sendMessage()">
+        <div class="input-group">
+          <textarea class="form-control" 
+                  placeholder="Écrivez votre réponse..." 
+                  [(ngModel)]="newMessageContent" 
+                  name="newMessageContent" 
+                  rows="3" 
+                  required 
+                  [ngModelOptions]="{standalone: true}"
+                  [disabled]="loading"></textarea>
+          <button class="btn btn-primary" 
+                  type="submit" 
+                  [disabled]="!newMessageContent || !newMessageContent.trim() || loading">
+            <i class="bi bi-send"></i> Envoyer
+          </button>
+        </div>
+      </form>
+    </div>
+  </ng-container>
+</div> 

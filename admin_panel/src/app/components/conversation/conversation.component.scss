@@ -1,0 +1,130 @@
+.conversation-container {
+  padding: 20px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  max-width: 800px;
+  margin: 20px auto;
+
+  h2 {
+    color: #343a40;
+    margin-bottom: 20px;
+    font-size: 1.8rem;
+    text-align: center;
+  }
+
+  .alert {
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 5px;
+    font-size: 0.9rem;
+
+    &.alert-danger {
+      background-color: #f8d7da;
+      color: #721c24;
+      border-color: #f5c6cb;
+    }
+  }
+
+  .messages-display {
+    border: 1px solid #e9ecef;
+    border-radius: 5px;
+    padding: 15px;
+    margin-bottom: 20px;
+    background-color: #e9ecef;
+    height: 400px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+
+    .message-bubble {
+      padding: 10px 15px;
+      border-radius: 15px;
+      margin-bottom: 10px;
+      max-width: 70%;
+      word-wrap: break-word;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+
+      .message-header {
+        font-size: 0.8rem;
+        margin-bottom: 5px;
+
+        .sender {
+          font-weight: bold;
+          color: #007bff;
+        }
+
+        .date {
+          color: #6c757d;
+          margin-left: 10px;
+        }
+      }
+
+      .content {
+        font-size: 0.95rem;
+        color: #343a40;
+      }
+
+      &.sent {
+        align-self: flex-end;
+        background-color: #d1e7dd;
+        color: #0f5132;
+        border-top-right-radius: 0;
+        .sender {
+          color: #0f5132;
+        }
+      }
+
+      &.received {
+        align-self: flex-start;
+        background-color: #ffffff;
+        color: #343a40;
+        border-top-left-radius: 0;
+        .sender {
+          color: #007bff;
+        }
+      }
+    }
+  }
+
+  .reply-form {
+    display: flex;
+    gap: 10px;
+
+    textarea {
+      flex-grow: 1;
+      padding: 10px;
+      border: 1px solid #ced4da;
+      border-radius: 5px;
+      font-size: 1rem;
+      resize: vertical;
+      min-height: 60px;
+
+      &:focus {
+        outline: none;
+        border-color: #007bff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+      }
+    }
+
+    .send-button {
+      background-color: #28a745;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: background-color 0.2s ease-in-out;
+
+      &:hover {
+        background-color: #218838;
+      }
+
+      &:disabled {
+        background-color: #6c757d;
+        cursor: not-allowed;
+      }
+    }
+  }
+} 

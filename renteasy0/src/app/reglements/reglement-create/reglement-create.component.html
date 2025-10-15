@@ -1,0 +1,111 @@
+<div class="container mt-4">
+  <div class="row mb-3">
+    <div class="col">
+      <a routerLink="/reglements" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Retour à la liste
+      </a>
+    </div>
+  </div>
+  
+  <div class="card">
+    <div class="card-header">
+      <h3>Créer un nouveau règlement</h3>
+    </div>
+    <div class="card-body">
+      <form [formGroup]="reglementForm" (ngSubmit)="onSubmit()">
+        <div class="mb-3">
+          <label for="reservationId" class="form-label">Réservation</label>
+          <select class="form-select" id="reservationId" formControlName="reservationId" (change)="onReservationChange()">
+            <option value="">Sélectionner une réservation</option>
+            <option *ngFor="let reservation of reservations" [value]="reservation.id">
+              #{{ reservation.id }} - {{ reservation.vehicule.marque }} {{ reservation.vehicule.modele }} - 
+              {{ reservation.dateDebut | date:'dd/MM/yyyy' }} au {{ reservation.dateFin | date:'dd/MM/yyyy' }} - 
+              {{ reservation.prixTotal }} DT
+            </option>
+          </select>
+          <div *ngIf="reglementForm.get('reservationId')?.invalid && reglementForm.get('reservationId')?.touched" class="text-danger">
+            Veuillez sélectionner une réservation
+          </div>
+        </div>
+        
+        <div class="mb-3">
+          <label for="methode" class="form-label">Méthode de paiement</label>
+          <select class="form-select" id="methode" formControlName="methode" (change)="onMethodeChange()">
+            <option value="carte">Carte bancaire</option>
+            <option value="especes">Espèces</option>
+          </select>
+        </div>
+        
+        <!-- Information de carte bancaire (visible uniquement si la méthode est carte) -->
+        <div *ngIf="reglementForm.get('methode')?.value === 'carte'" class="card mb-3">
+          <div class="card-header">
+            <h5 class="mb-0">Informations de paiement par carte</h5>
+          </div>
+          <div class="card-body">
+            <div class="mb-3">
+              <label for="numeroCarte" class="form-label">Numéro de carte</label>
+              <input type="text" class="form-control" id="numeroCarte" formControlName="numeroCarte" placeholder="12345678901234">
+              <div *ngIf="reglementForm.get('numeroCarte')?.invalid && reglementForm.get('numeroCarte')?.touched" class="text-danger">
+                <div *ngIf="reglementForm.get('numeroCarte')?.errors?.['required']">Le numéro de carte est requis</div>
+                <div *ngIf="reglementForm.get('numeroCarte')?.errors?.['pattern']">Le numéro de carte doit contenir exactement 14 chiffres</div>
+              </div>
+            </div>
+            
+            <div class="mb-3">
+              <label for="titulaireCarte" class="form-label">Titulaire de la carte</label>
+              <input type="text" class="form-control" id="titulaireCarte" formControlName="titulaireCarte" placeholder="NOM Prénom">
+              <div *ngIf="reglementForm.get('titulaireCarte')?.invalid && reglementForm.get('titulaireCarte')?.touched" class="text-danger">
+                <div *ngIf="reglementForm.get('titulaireCarte')?.errors?.['required']">Le nom du titulaire est requis</div>
+              </div>
+            </div>
+            
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="dateExpiration" class="form-label">Date d'expiration</label>
+                <input type="text" class="form-control" id="dateExpiration" formControlName="dateExpiration" placeholder="MM/YY">
+                <div *ngIf="reglementForm.get('dateExpiration')?.invalid && reglementForm.get('dateExpiration')?.touched" class="text-danger">
+                  <div *ngIf="reglementForm.get('dateExpiration')?.errors?.['required']">La date d'expiration est requise</div>
+                  <div *ngIf="reglementForm.get('dateExpiration')?.errors?.['pattern']">La date d'expiration doit être au format MM/YY</div>
+                </div>
+              </div>
+              
+              <div class="col-md-6 mb-3">
+                <label for="numeroSecurite" class="form-label">Code de sécurité</label>
+                <input type="text" class="form-control" id="numeroSecurite" formControlName="numeroSecurite" placeholder="123">
+                <div *ngIf="reglementForm.get('numeroSecurite')?.invalid && reglementForm.get('numeroSecurite')?.touched" class="text-danger">
+                  <div *ngIf="reglementForm.get('numeroSecurite')?.errors?.['required']">Le code de sécurité est requis</div>
+                  <div *ngIf="reglementForm.get('numeroSecurite')?.errors?.['pattern']">Le code de sécurité doit contenir 3 ou 4 chiffres</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="mb-3">
+          <label for="reference" class="form-label">Référence</label>
+          <input type="text" class="form-control" id="reference" formControlName="reference">
+        </div>
+        
+        <div class="mb-3">
+          <label for="description" class="form-label">Description</label>
+          <textarea class="form-control" id="description" formControlName="description" rows="3"></textarea>
+        </div>
+        
+        <div *ngIf="selectedReservation" class="alert alert-info mb-3">
+          <p class="mb-0"><strong>Montant à payer:</strong> {{ selectedReservation.prixTotal }} DT</p>
+        </div>
+        
+        <div class="d-grid">
+          <button type="submit" class="btn btn-primary" [disabled]="reglementForm.invalid || loading">
+            <span *ngIf="loading" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+            Effectuer le règlement
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <div *ngIf="error" class="alert alert-danger mt-3">
+    {{ error }}
+  </div>
+</div> 

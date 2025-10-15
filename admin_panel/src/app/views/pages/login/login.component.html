@@ -1,0 +1,71 @@
+<div class="login-container">
+    <div class="login-wrapper">
+        <div class="login-form-side">
+            <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+                <h1>Welcome Back</h1>
+                <p class="text-body-secondary">Sign in to your account</p>
+                
+                <!-- Error message alert -->
+                <div *ngIf="errorMessage" class="alert">
+                    {{ errorMessage }}
+                </div>
+                
+                <c-input-group>
+                    <span cInputGroupText>
+                        <svg cIcon name="cilUser"></svg>
+                    </span>
+                    <input 
+                        autoComplete="email" 
+                        cFormControl 
+                        formControlName="email"
+                        placeholder="Email" 
+                        type="email"
+                    />
+                </c-input-group>
+                
+                <!-- Email validation errors -->
+                <div *ngIf="loginForm.get('email')?.touched && loginForm.get('email')?.errors" class="text-danger">
+                    <small *ngIf="loginForm.get('email')?.errors?.['required']">Email is required</small>
+                    <small *ngIf="loginForm.get('email')?.errors?.['email']">Please enter a valid email</small>
+                </div>
+                
+                <c-input-group>
+                    <span cInputGroupText>
+                        <svg cIcon name="cilLockLocked"></svg>
+                    </span>
+                    <input
+                        autoComplete="current-password"
+                        cFormControl
+                        formControlName="password"
+                        placeholder="Password"
+                        [type]="showPassword ? 'text' : 'password'"
+                    />
+                    <span cInputGroupText style="cursor:pointer" (click)="togglePasswordVisibility()">
+                        {{ showPassword ? '👁️' : '🙈' }}
+                    </span>
+                </c-input-group>
+                
+                <!-- Password validation errors -->
+                <div *ngIf="loginForm.get('password')?.touched && loginForm.get('password')?.errors" class="text-danger">
+                    <small *ngIf="loginForm.get('password')?.errors?.['required']">Password is required</small>
+                </div>
+                
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                    <button 
+                        cButton 
+                        color="primary"
+                        type="submit"
+                        [disabled]="loginForm.invalid || loading"
+                    >
+                        <span *ngIf="loading" class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                        Sign In
+                    </button>
+                    <a [routerLink]="['/forgot-password']" cButton color="link">
+                        Forgot password?
+                    </a>
+                </div>
+            </form>
+        </div>
+        <div class="login-image-side"></div>
+    </div>
+</div>

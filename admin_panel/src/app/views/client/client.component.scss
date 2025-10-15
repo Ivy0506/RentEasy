@@ -1,0 +1,58 @@
+/* Essential table styling */
+.table th,
+.table td {
+  vertical-align: middle
+}
+
+/* Card styling */
+.card-header {
+  background-color: #f8f9fa;
+  border-bottom: 1px solid #e9ecef
+}
+
+/* Form controls - minimal */
+.form-control:focus,
+.form-select:focus {
+  border-color: #0d6efd
+}
+
+/* Client image */
+.client-img-container {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  border: 2px solid #dee2e6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto
+}
+
+.client-img-container .client-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover
+}
+
+/* Full image */
+.full-image {
+  max-height: 80vh;
+  max-width: 100%
+}
+
+/* Empty state */
+.empty-state {
+  padding: 2rem;
+  border: 1px dashed #adb5bd;
+  text-align: center
+}
+
+/* Minimal modal styling */
+.modal-dialog {
+  max-width: 700px
+}
+
+/* Action buttons */
+.btn-group .btn {
+  margin: 0 2px
+}

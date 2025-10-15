@@ -1,0 +1,67 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Gestion des Marques</h2>
+    <button class="btn btn-primary" (click)="openAddMarqueModal()">
+      <i class="bi bi-plus-circle"></i> Ajouter une marque
+    </button>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div *ngIf="isLoading" class="text-center">
+    <div class="spinner-border" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+    {{ errorMessage }}
+    <button type="button" class="btn-close" (click)="errorMessage = null"></button>
+  </div>
+
+  <!-- Success Message -->
+  <div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+    {{ successMessage }}
+    <button type="button" class="btn-close" (click)="successMessage = null"></button>
+  </div>
+
+  <!-- Marques Table -->
+  <div class="table-responsive" *ngIf="!isLoading">
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nom</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let marque of marques">
+          <td>{{ marque.id }}</td>
+          <td>{{ marque.nom }}</td>
+          <td>
+            <button class="btn btn-sm btn-primary me-2" (click)="openEditMarqueModal(marque)">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <button class="btn btn-sm btn-danger" (click)="deleteMarque(marque)">
+              <i class="bi bi-trash"></i>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Marque Form Modal -->
+  <div class="modal fade show" [class.d-block]="showManageModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+      <app-marque-form
+        [selectedMarque]="selectedMarque"
+        (saved)="handleModalClose($event)">
+      </app-marque-form>
+    </div>
+  </div>
+
+  <!-- Modal Backdrop -->
+  <div class="modal-backdrop fade show" *ngIf="showManageModal"></div>
+</div> 

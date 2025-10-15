@@ -1,0 +1,82 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0">Ma Liste de Souhaits</h1>
+    <button *ngIf="!loading" class="btn btn-outline-primary" (click)="loadWishlist()">
+      <i class="bi bi-arrow-clockwise me-1"></i> Actualiser
+    </button>
+  </div>
+
+  <!-- Message d'erreur -->
+  <div *ngIf="error" class="alert alert-info alert-with-button mb-4">
+    <div>
+      <i class="bi bi-info-circle me-2"></i> {{ error }}
+    </div>
+    <div>
+      <button *ngIf="!loading && !isUserLoggedIn" class="btn btn-primary" (click)="redirectToLogin()">
+        Se connecter
+      </button>
+      <button *ngIf="!loading && isUserLoggedIn" class="btn btn-sm btn-outline-primary" (click)="loadWishlist()">
+        Réessayer
+      </button>
+    </div>
+  </div>
+
+  <!-- État de chargement -->
+  <div *ngIf="loading" class="text-center my-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+    <p class="mt-2">Chargement de vos véhicules favoris...</p>
+  </div>
+
+  <!-- Message si aucun élément dans la liste de souhaits -->
+  <div *ngIf="!loading && wishlistItems.length === 0 && !error" class="alert alert-info">
+    <i class="bi bi-heart me-2"></i>
+    Vous n'avez pas encore ajouté de véhicules à votre liste de souhaits.
+    <a routerLink="/vehicules" class="alert-link ms-2">Découvrir nos véhicules</a>
+  </div>
+
+  <!-- Liste des items dans la wishlist -->
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" *ngIf="wishlistItems.length > 0">
+    <div *ngFor="let item of wishlistItems" class="col">
+      <div class="card h-100">
+        <img [src]="item.vehicule.imageUrl" class="card-img-top" [alt]="item.vehicule.marque?.nom + ' ' + item.vehicule.modele?.nom" 
+             onerror="this.src='assets/images/cars/default-car.jpg'">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <h5 class="card-title">
+              {{ item.vehicule.marque?.nom || 'Marque N/A' }} 
+              {{ item.vehicule.modele?.nom || 'Modèle N/A' }}
+            </h5>
+            <button class="btn btn-link text-danger p-0" (click)="removeFromWishlist(item.id)">
+              <i class="bi bi-heart-fill"></i>
+            </button>
+          </div>
+          <p class="card-text">
+            <small class="text-muted">{{ item.vehicule.categorie ? item.vehicule.categorie.nom : 'Catégorie N/A' }}</small>
+          </p>
+          <ul class="list-unstyled">
+            <li><i class="bi bi-calendar"></i> {{ item.vehicule.annee || 'N/A' }}</li>
+            <li><i class="bi bi-fuel-pump"></i> {{ item.vehicule.carburant || 'N/A' }}</li>
+            <li><i class="bi bi-gear"></i> {{ item.vehicule.transmission || 'N/A' }}</li>
+            <li><i class="bi bi-speedometer2"></i> {{ item.vehicule.kilometrage || 'N/A' }} km</li>
+          </ul>
+          <p class="small text-muted mt-2">
+            Ajouté le {{ formatDate(item.dateAjout) }}
+          </p>
+          <div class="d-flex justify-content-between align-items-center mt-3">
+            <span class="h5 mb-0">{{ formatPrice(item.vehicule.tarifJournalier) }}/jour</span>
+            <a [routerLink]="['/vehicules', item.vehicule.id]" class="btn btn-primary">Voir détails</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Bouton pour découvrir plus de véhicules -->
+  <div *ngIf="wishlistItems.length > 0" class="text-center mt-5">
+    <a routerLink="/vehicules" class="btn btn-outline-primary">
+      <i class="bi bi-car-front me-2"></i> Découvrir plus de véhicules
+    </a>
+  </div>
+</div> 

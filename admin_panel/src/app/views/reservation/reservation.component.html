@@ -1,0 +1,202 @@
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-12">
+      <div class="card my-4">
+        <div class="card-header p-0 position-relative mt-n4 mx-3 z-index-2">
+          <div style="background: #3f51b5; border-top-left-radius: 1.25rem; border-top-right-radius: 1.25rem; padding: 2rem 1.5rem 1.5rem 1.5rem;">
+            <h6 class="text-white text-capitalize ps-3" style="font-size: 2rem; font-weight: 800; margin: 0;">Gestion des Réservations</h6>
+          </div>
+        </div>
+        <div class="card-body px-0 pb-2">
+          <!-- Alerts -->
+          <div class="row mx-3">
+            <div class="col-12">
+              <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+                {{ errorMessage }}
+                <button type="button" class="btn-close" (click)="errorMessage = null"></button>
+              </div>
+              <div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+                {{ successMessage }}
+                <button type="button" class="btn-close" (click)="successMessage = null"></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Filters -->
+          <div class="row mx-3 mb-3">
+            <div class="col-md-3">
+              <label for="statusFilter" class="form-label">Statut</label>
+              <select id="statusFilter" class="form-select" [(ngModel)]="statusFilter">
+                <option value="all">Tous les statuts</option>
+                <option value="en_attente">En attente</option>
+                <option value="pending_payment">Paiement en attente</option>
+                <option value="approuvee">Approuvée</option>
+                <option value="confirmee">Confirmée</option>
+                <option value="annulee">Annulée</option>
+                <option value="terminee">Terminée</option>
+                <option value="en_cours">En cours</option>
+              </select>
+            </div>
+            <div class="col-md-3" *ngIf="isSuperAdmin">
+              <label for="agencyFilter" class="form-label">Agence</label>
+              <select id="agencyFilter" class="form-select" [(ngModel)]="agencyFilter">
+                <option value="all">Toutes les agences</option>
+                <option *ngFor="let agency of agencies" [value]="agency.id">{{ agency.nom }}</option>
+              </select>
+            </div>
+            <div class="col-md-3" *ngIf="isSuperAdmin">
+              <label for="clientFilter" class="form-label">Client</label>
+              <input id="clientFilter" type="text" class="form-control" [(ngModel)]="clientFilter" placeholder="Nom ou email client...">
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+              <button class="btn btn-outline-secondary w-100" (click)="resetFilters()">
+                <i class="fas fa-undo me-1"></i>Réinitialiser
+              </button>
+            </div>
+          </div>
+
+          <!-- Loading Spinner -->
+          <div *ngIf="isLoading" class="d-flex justify-content-center py-5">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Chargement...</span>
+            </div>
+          </div>
+
+          <!-- Table -->
+          <div class="table-responsive p-0" *ngIf="!isLoading">
+            <table class="table table-bordered table-hover" style="border-collapse: separate; border-spacing: 0; border-radius: 8px; overflow: hidden;">
+              <thead style="background-color: #757de8; color: white;">
+                <tr>
+                  <th class="text-uppercase text-xxs font-weight-bolder">Client</th>
+                  <th class="text-uppercase text-xxs font-weight-bolder ps-2">Véhicule</th>
+                  <th class="text-uppercase text-xxs font-weight-bolder ps-2">Période</th>
+                  <th class="text-uppercase text-xxs font-weight-bolder ps-2">Statut</th>
+                  <th *ngIf="isSuperAdmin" class="text-uppercase text-xxs font-weight-bolder ps-2">Agence</th>
+                  <th class="text-uppercase text-xxs font-weight-bolder text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let reservation of filteredReservations">
+                  <td>
+                    <div class="d-flex px-2 py-1">
+                      <div class="d-flex flex-column justify-content-center">
+                        <h6 class="mb-0 text-sm">{{ reservation._clientName }}</h6>
+                        <p class="text-xs text-secondary mb-0">{{ reservation._clientEmail }}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <p class="text-xs font-weight-bold mb-0">{{ reservation._vehiculeInfo }}</p>
+                  </td>
+                  <td>
+                    <p class="text-xs font-weight-bold mb-0">{{ reservation._dateDebutFormatted }}</p>
+                    <p class="text-xs text-secondary mb-0">au {{ reservation._dateFinFormatted }}</p>
+                  </td>
+                  <td>
+                    <span class="badge badge-sm" [ngClass]="getStatusClass(reservation.statut)">
+                      {{ reservation._statutFormatted }}
+                    </span>
+                  </td>
+                  <td *ngIf="isSuperAdmin">
+                    <p class="text-xs font-weight-bold mb-0">{{ reservation._agenceName }}</p>
+                  </td>
+                  <td class="align-middle text-center">
+                    <div class="btn-group" *ngIf="canManageReservation(reservation)">
+                      <!-- View Client Details -->
+                      <button type="button" class="btn btn-sm btn-info me-1" (click)="viewClientDetails(reservation)" title="Voir le client">
+                        <i class="fas fa-user me-1"></i>Client
+                      </button>
+
+                      <!-- Confirm Reservation -->
+                      <button *ngIf="reservation.statut === 'en_attente'" type="button" class="btn btn-sm btn-success me-1" (click)="openConfirmationModal(reservation)" title="Confirmer la réservation">
+                        <i class="fas fa-check me-1"></i>Confirmer
+                      </button>
+
+                      <!-- Cancel Reservation -->
+                      <button *ngIf="reservation.statut === 'en_attente' || reservation.statut === 'confirmee'" type="button" class="btn btn-sm btn-danger me-1" (click)="updateReservationStatus(reservation, 'annulee')" title="Annuler la réservation">
+                        <i class="fas fa-times me-1"></i>Annuler
+                      </button>
+
+                      <!-- Complete Reservation -->
+                      <button *ngIf="reservation.statut === 'confirmee' || reservation.statut === 'en_cours'" type="button" class="btn btn-sm btn-primary me-1" (click)="updateReservationStatus(reservation, 'terminee')" title="Terminer la réservation">
+                        <i class="fas fa-flag-checkered me-1"></i>Terminer
+                      </button>
+
+                      <!-- Delete Reservation -->
+                      <button type="button" class="btn btn-sm btn-outline-danger" (click)="deleteReservation(reservation)" title="Supprimer la réservation">
+                        <i class="fas fa-trash me-1"></i>Supprimer
+                      </button>
+                    </div>
+                    <span *ngIf="!canManageReservation(reservation)" class="text-xs text-secondary">
+                      Accès restreint
+                    </span>
+                  </td>
+                </tr>
+                <tr *ngIf="filteredReservations.length === 0 && reservations.length > 0">
+                  <td colspan="6" class="text-center py-4">
+                    <p class="mb-0">Aucune réservation ne correspond au filtre sélectionné.</p>
+                    <button class="btn btn-outline-primary mt-2" (click)="resetFilters()">Réinitialiser les filtres</button>
+                  </td>
+                </tr>
+                <tr *ngIf="filteredReservations.length === 0 && reservations.length === 0">
+                  <td colspan="6" class="text-center py-4">
+                    <p class="mb-0">Aucune réservation trouvée</p>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal fade show" *ngIf="showConfirmationModal" tabindex="-1" style="display: block; z-index: 1050;">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-gradient-success text-white">
+        <h5 class="modal-title">Confirmation de Réservation</h5>
+        <button type="button" class="btn-close btn-close-white" aria-label="Close" (click)="closeConfirmationModal()"></button>
+      </div>
+      <div class="modal-body">
+        <div *ngIf="confirmationReservation">
+          <div class="alert alert-info">
+            <h6 class="alert-heading"><i class="fas fa-info-circle me-2"></i>Détails de la Réservation</h6>
+            <div class="row">
+              <div class="col-md-6">
+                <p class="text-sm mb-1"><strong>Client:</strong> {{ confirmationReservation._clientName }}</p>
+                <p class="text-sm mb-1"><strong>Véhicule:</strong> {{ confirmationReservation._vehiculeInfo }}</p>
+                <p class="text-sm mb-1"><strong>Catégorie:</strong> {{ confirmationReservation.vehicule?.categorie?.nom || getVehicleCategory(confirmationReservation) }}</p>
+              </div>
+              <div class="col-md-6">
+                <p class="text-sm mb-1"><strong>Date début:</strong> {{ confirmationReservation._dateDebutFormatted }}</p>
+                <p class="text-sm mb-1"><strong>Date fin:</strong> {{ confirmationReservation._dateFinFormatted }}</p>
+                <p class="text-sm mb-1"><strong>Prix total:</strong> {{ confirmationReservation.prixTotal || 0 }} TND</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group mb-3">
+            <label for="confirmationNote" class="form-label">Notes (optionnel)</label>
+            <textarea id="confirmationNote" class="form-control" rows="3" placeholder="Ajouter des notes ou instructions spéciales..." [(ngModel)]="confirmationNote"></textarea>
+          </div>
+        </div>
+        <div *ngIf="!confirmationReservation" class="alert alert-warning">
+          Aucune réservation sélectionnée.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary me-auto" (click)="closeConfirmationModal()">Annuler</button>
+        <button type="button" class="btn btn-danger me-2" (click)="refuseReservation()" [disabled]="!confirmationReservation">
+          <i class="fas fa-times me-1"></i>Refuser
+        </button>
+        <button type="button" class="btn btn-success" (click)="confirmReservation()" [disabled]="!confirmationReservation">
+          <i class="fas fa-check me-1"></i>Confirmer
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show" style="z-index: 1040;"></div>
+</div>

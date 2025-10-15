@@ -1,0 +1,217 @@
+<form [formGroup]="agenceForm" (ngSubmit)="onSubmit()">
+  <!-- Basic Information Section -->
+  <div class="section mb-3">
+    <h5 class="section-title mb-3">Informations de base</h5>
+    
+    <div class="row mb-3">
+      <!-- Nom -->
+      <div class="col-md-6">
+        <label for="nom" class="form-label">Nom de l'agence*</label>
+        <input type="text" class="form-control" id="nom" formControlName="nom" 
+               [ngClass]="{'is-invalid': agenceForm.get('nom')?.invalid && agenceForm.get('nom')?.touched}" />
+        <div class="invalid-feedback" *ngIf="agenceForm.get('nom')?.errors?.['required']">
+          Le nom de l'agence est requis
+        </div>
+        <div class="invalid-feedback" *ngIf="agenceForm.get('nom')?.errors?.['minlength']">
+          Le nom doit contenir au moins 2 caractères
+        </div>
+        <small *ngIf="agence?.nom && agence.nom !== agenceForm.get('nom')?.value" class="text-muted">
+          Valeur d'origine: {{agence.nom}}
+        </small>
+      </div>
+      
+      <!-- Matricule fiscal -->
+      <div class="col-md-6">
+        <label for="matriculeFiscal" class="form-label">Matricule fiscal</label>
+        <input type="text" class="form-control" id="matriculeFiscal" formControlName="matriculeFiscal" />
+        <small *ngIf="agence?.matriculeFiscal && agence.matriculeFiscal !== agenceForm.get('matriculeFiscal')?.value" class="text-muted">
+          Valeur d'origine: {{agence.matriculeFiscal}}
+        </small>
+      </div>
+    </div>
+    
+    <div class="row">
+      <!-- Email -->
+      <div class="col-md-6">
+        <label for="email" class="form-label">Email*</label>
+        <input type="email" class="form-control" id="email" formControlName="email"
+               [ngClass]="{'is-invalid': agenceForm.get('email')?.invalid && agenceForm.get('email')?.touched}" />
+        <div class="invalid-feedback" *ngIf="agenceForm.get('email')?.errors?.['required']">
+          L'email est requis
+        </div>
+        <div class="invalid-feedback" *ngIf="agenceForm.get('email')?.errors?.['email']">
+          Veuillez entrer une adresse email valide
+        </div>
+        <small *ngIf="agence?.email && agence.email !== agenceForm.get('email')?.value" class="text-muted">
+          Valeur d'origine: {{agence.email}}
+        </small>
+      </div>
+      
+      <!-- Téléphone -->
+      <div class="col-md-6">
+        <label for="telephone" class="form-label">Téléphone*</label>
+        <input type="tel" class="form-control" id="telephone" formControlName="telephone"
+               [ngClass]="{'is-invalid': agenceForm.get('telephone')?.invalid && agenceForm.get('telephone')?.touched}" />
+        <div class="invalid-feedback" *ngIf="agenceForm.get('telephone')?.errors?.['required']">
+          Le numéro de téléphone est requis
+        </div>
+        <small *ngIf="agence?.telephone && agence.telephone !== agenceForm.get('telephone')?.value" class="text-muted">
+          Valeur d'origine: {{agence.telephone}}
+        </small>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Address Section -->
+  <div class="section mb-3">
+    <h5 class="section-title mb-3">Adresse et horaires</h5>
+    
+    <!-- Adresse -->
+    <div class="row mb-3">
+      <div class="col-12">
+        <label for="adresse" class="form-label">Adresse*</label>
+        <input type="text" class="form-control" id="adresse" formControlName="adresse"
+               [ngClass]="{'is-invalid': agenceForm.get('adresse')?.invalid && agenceForm.get('adresse')?.touched}" />
+        <div class="invalid-feedback" *ngIf="agenceForm.get('adresse')?.errors?.['required']">
+          L'adresse est requise
+        </div>
+        <small *ngIf="agence?.adresse && agence.adresse !== agenceForm.get('adresse')?.value" class="text-muted">
+          Valeur d'origine: {{agence.adresse}}
+        </small>
+      </div>
+    </div>
+    
+    <div class="row mb-3">
+      <!-- Ville -->
+      <div class="col-md-4">
+        <label for="ville" class="form-label">Ville</label>
+        <input type="text" class="form-control" id="ville" formControlName="ville" />
+        <small *ngIf="agence?.ville && agence.ville !== agenceForm.get('ville')?.value" class="text-muted">
+          Valeur d'origine: {{agence.ville}}
+        </small>
+      </div>
+      
+      <!-- Code postal -->
+      <div class="col-md-4">
+        <label for="codePostal" class="form-label">Code postal*</label>
+        <input 
+          type="text" 
+          class="form-control" 
+          id="codePostal" 
+          formControlName="codePostal"
+          [ngClass]="{'is-invalid': agenceForm.get('codePostal')?.invalid && agenceForm.get('codePostal')?.touched}"
+        />
+        <div class="invalid-feedback" *ngIf="agenceForm.get('codePostal')?.errors?.['required']">
+          Le code postal est requis
+        </div>
+        <small *ngIf="agence?.codePostal && agence.codePostal !== agenceForm.get('codePostal')?.value" class="text-muted">
+          Valeur d'origine: {{agence.codePostal}}
+        </small>
+      </div>
+      
+      <!-- Pays -->
+      <div class="col-md-4">
+        <label for="pays" class="form-label">Pays</label>
+        <input type="text" class="form-control" id="pays" formControlName="pays" />
+        <small *ngIf="agence?.pays && agence.pays !== agenceForm.get('pays')?.value" class="text-muted">
+          Valeur d'origine: {{agence.pays}}
+        </small>
+      </div>
+    </div>
+    
+    <div class="row">
+      <!-- Horaires d'ouverture -->
+      <div class="col-md-6">
+        <label for="horairesOuverture" class="form-label">Heure d'ouverture*</label>
+        <input 
+          type="time" 
+          class="form-control" 
+          id="horairesOuverture" 
+          formControlName="horairesOuverture"
+          [ngClass]="{'is-invalid': agenceForm.get('horairesOuverture')?.invalid && agenceForm.get('horairesOuverture')?.touched}"
+        />
+        <div class="invalid-feedback" *ngIf="agenceForm.get('horairesOuverture')?.errors?.['required']">
+          L'heure d'ouverture est requise
+        </div>
+        <small *ngIf="agence?.horairesOuverture && agence.horairesOuverture !== agenceForm.get('horairesOuverture')?.value" class="text-muted">
+          Valeur d'origine: {{agence.horairesOuverture}}
+        </small>
+      </div>
+      
+      <!-- Horaires de fermeture -->
+      <div class="col-md-6">
+        <label for="horairesFermeture" class="form-label">Heure de fermeture*</label>
+        <input 
+          type="time" 
+          class="form-control" 
+          id="horairesFermeture" 
+          formControlName="horairesFermeture"
+          [ngClass]="{'is-invalid': agenceForm.get('horairesFermeture')?.invalid && agenceForm.get('horairesFermeture')?.touched}"
+        />
+        <div class="invalid-feedback" *ngIf="agenceForm.get('horairesFermeture')?.errors?.['required']">
+          L'heure de fermeture est requise
+        </div>
+        <small *ngIf="agence?.horairesFermeture && agence.horairesFermeture !== agenceForm.get('horairesFermeture')?.value" class="text-muted">
+          Valeur d'origine: {{agence.horairesFermeture}}
+        </small>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Additional Information Section -->
+  <div class="section mb-3">
+    <h5 class="section-title mb-3">Informations supplémentaires</h5>
+    
+    <div class="row">
+      <!-- Image upload -->
+      <div class="col-md-6">
+        <label for="imageUpload" class="form-label">Image de l'agence</label>
+        <input type="file" class="form-control" id="imageUpload" (change)="onFileSelected($event)" accept="image/*" />
+        <div *ngIf="imagePreview" class="mt-2">
+          <img [src]="imagePreview" alt="Aperçu" style="max-width: 100px; max-height: 100px; border-radius: 8px; object-fit: cover;" />
+        </div>
+      </div>
+      <!-- Admin de l'agence -->
+      <div class="col-md-6">
+        <label for="adminAgenceId" class="form-label">Administrateur d'agence</label>
+        <select class="form-select" id="adminAgenceId" formControlName="adminAgenceId" required>
+          <option value="">Sélectionner un administrateur</option>
+          <option *ngFor="let admin of availableAdmins"
+                  [value]="admin.id"
+                  [disabled]="admin.agenceId && admin.id !== agence?.adminAgence?.id">
+            {{ admin.prenom }} {{ admin.nom }} ({{ admin.email }})
+            <span *ngIf="admin.agenceId && admin.id !== agence?.adminAgence?.id"> (déjà assigné)</span>
+          </option>
+        </select>
+        <small *ngIf="agence?.adminAgence && agence.adminAgence.id !== agenceForm.get('adminAgenceId')?.value" class="text-muted">
+          Admin actuel: {{agence.adminAgence.prenom}} {{agence.adminAgence.nom}} ({{agence.adminAgence.email}})
+        </small>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Error message -->
+  <div class="alert alert-danger" *ngIf="error">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+    {{ error }}
+  </div>
+  
+  <!-- Loading state -->
+  <div class="text-center my-3" *ngIf="loading">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+    <p class="mt-2 text-primary">Traitement en cours...</p>
+  </div>
+  
+  <!-- Form buttons -->
+  <div class="d-flex justify-content-end mt-3">
+    <button type="button" class="btn btn-secondary me-3" (click)="onCancel()" [disabled]="loading">
+      <i class="bi bi-x-circle"></i> Annuler
+    </button>
+    <button type="submit" class="btn btn-primary" [disabled]="loading">
+      <i class="bi" [ngClass]="agence ? 'bi-pencil-square' : 'bi-plus-circle'"></i>
+      {{ agence ? 'Mettre à jour' : 'Ajouter' }}
+    </button>
+  </div>
+</form> 

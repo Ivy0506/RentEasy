@@ -1,0 +1,29 @@
+<div class="container">
+  <h2>Ajouter une nouvelle catégorie</h2>
+
+  <form (ngSubmit)="onSubmit()" #categoryForm="ngForm">
+    <div class="mb-3">
+      <label>Nom de la catégorie</label>
+      <input
+        type="text"
+        class="form-control"
+        [(ngModel)]="category.nom"
+        name="nom"
+        required
+      />
+    </div>
+
+    <div class="mb-3">
+      <label>Description</label>
+      <textarea
+        class="form-control"
+        [(ngModel)]="category.description"
+        name="description"
+        required
+      ></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-success">✅ Enregistrer</button>
+    <a [routerLink]="'/categories'" class="btn btn-secondary ms-2">⬅️ Retour</a>
+  </form>
+</div>

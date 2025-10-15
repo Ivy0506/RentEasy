@@ -1,0 +1,538 @@
+<!-- Hero Section with Big Car Image -->
+<div class="hero-banner">
+  <div class="hero-content">
+    <div class="hero-badge">
+      <i class="bi bi-shield-check"></i>
+      <span>Location de voitures premium</span>
+    </div>
+    <h1 class="hero-title">
+      Votre Expérience de<br>
+      <span>Conduite de Luxe</span>
+    </h1>
+    <p class="hero-description">
+      Découvrez notre collection exclusive de véhicules haut de gamme. Une expérience de location unique, alliant luxe, confort et performance pour tous vos déplacements.
+    </p>
+    <div class="hero-cta">
+      <a routerLink="/vehicules" class="btn btn-lg">
+        Découvrir notre flotte <i class="bi bi-arrow-right ms-2"></i>
+      </a>
+    </div>
+  </div>
+  <div class="hero-image-bg">
+    <div class="hero-orange-bg"></div>
+    <img src="assets/car.png" alt="Voiture de luxe" class="hero-img-car" style="width: 90%; max-width: 700px; height: auto;" />
+    <div class="hero-road"></div>
+  </div>
+</div>
+
+<!-- Search Bar Section -->
+<div class="search-bar-container">
+  <form class="search-bar" (ngSubmit)="onSubmit()">
+    <div *ngIf="errorMsg" class="alert alert-danger mb-4">
+      <i class="bi bi-exclamation-triangle me-2"></i>
+      {{ errorMsg }}
+    </div>
+    
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4">
+        <label class="form-label">
+          <i class="bi bi-geo-alt me-2"></i>
+          Agence
+        </label>
+        <div class="input-group">
+          <span class="input-group-text">
+            <i class="bi bi-pin-map-fill"></i>
+          </span>
+          <select class="form-select" [(ngModel)]="pickupLocation" name="pickupLocation" required>
+            <option value="">Sélectionnez une agence</option>
+            <option *ngFor="let agence of agences" [value]="agence.id">
+              {{ agence.nom }} - {{ agence.ville }}
+            </option>
+          </select>
+        </div>
+        <small class="form-text text-muted">Agence où vous souhaitez récupérer et retourner le véhicule</small>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <label class="form-label">
+          <i class="bi bi-calendar3 me-2"></i>
+          Date de départ
+        </label>
+        <div class="input-group">
+          <span class="input-group-text">
+            <i class="bi bi-calendar-check"></i>
+          </span>
+          <input type="date" class="form-control" [(ngModel)]="pickupDate" name="pickupDate" [min]="minDate" required 
+                 (change)="validateDates()"/>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <label class="form-label">
+          <i class="bi bi-calendar3-week me-2"></i>
+          Date de retour
+        </label>
+        <div class="input-group">
+          <span class="input-group-text">
+            <i class="bi bi-calendar-check-fill"></i>
+          </span>
+          <input type="date" class="form-control" [(ngModel)]="returnDate" name="returnDate" [min]="getMinReturnDate()" required 
+                 (change)="validateDates()"/>
+        </div>
+      </div>
+
+      <!-- Ces champs sont cachés car nous utilisons uniquement dateDebut et dateFin dans l'API -->
+      <input type="hidden" [(ngModel)]="pickupTime" name="pickupTime" value="09:00" />
+      <input type="hidden" [(ngModel)]="returnTime" name="returnTime" value="18:00" />
+      <input type="hidden" [(ngModel)]="dropLocation" name="dropLocation" [value]="pickupLocation" />
+
+      <div class="col-12">
+        <button type="submit" class="btn btn-search" [disabled]="isLoading">
+          <i class="bi" [ngClass]="{'bi-search': !isLoading, 'bi-hourglass-split': isLoading}"></i>
+          {{ isLoading ? 'Recherche en cours...' : 'Rechercher des véhicules disponibles' }}
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Section des véhicules disponibles après recherche -->
+<div class="container available-vehicles-section" *ngIf="searchPerformed">
+  <div *ngIf="isLoading" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+    <p class="mt-3">Recherche des véhicules disponibles...</p>
+  </div>
+
+  <div *ngIf="!isLoading">
+    <div *ngIf="searchError" class="alert alert-warning">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      {{ searchError }}
+    </div>
+
+    <div *ngIf="availableVehicles.length > 0">
+      <div class="row mb-4">
+        <div class="col-12">
+          <div class="d-flex justify-content-between align-items-center">
+            <h2 class="section-title">Véhicules disponibles</h2>
+            <button class="btn btn-outline-primary" (click)="viewAllVehicles()">
+              Voir tous les véhicules <i class="bi bi-arrow-right"></i>
+            </button>
+          </div>
+          <div class="alert alert-success">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            <strong>{{ getAvailableVehiclesCount() }} véhicules disponibles</strong> pour la période du 
+            <strong>{{ pickupDate | date:'dd/MM/yyyy' }}</strong> au 
+            <strong>{{ returnDate | date:'dd/MM/yyyy' }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-5">
+        <div class="col" *ngFor="let vehicule of availableVehicles.slice(0, 6)">
+          <div class="card vehicle-card h-100" [ngClass]="{'unavailable-vehicle': !isVehicleAvailable(vehicule)}">
+            <div class="position-relative">
+              <img 
+                [src]="vehicule.imageUrl || 'assets/images/default-car.jpg'" 
+                class="card-img-top" 
+                [alt]="vehicule.marque + ' ' + vehicule.modele"
+                [ngClass]="{'img-unavailable': !isVehicleAvailable(vehicule)}"
+              >
+              <!-- Badge de disponibilité -->
+              <span 
+                class="badge position-absolute top-0 start-0 m-3"
+                [ngClass]="{'bg-success': isVehicleAvailable(vehicule), 'bg-danger': !isVehicleAvailable(vehicule)}">
+                <i class="bi me-1" [ngClass]="{'bi-check-circle': isVehicleAvailable(vehicule), 'bi-x-circle': !isVehicleAvailable(vehicule)}"></i>
+                {{ !isVehicleAvailable(vehicule) ? 'Indisponible' : 'Disponible' }}
+              </span>
+              
+              <!-- Badge pour promotion éventuelle -->
+              <span class="badge bg-danger position-absolute top-0 end-0 m-3" *ngIf="vehicule.promotion">
+                <i class="bi bi-tag-fill me-1"></i> -{{ vehicule.promotion.pourcentageReduction }}%
+              </span>
+            </div>
+            <div class="card-body">
+              <h5 class="card-title">
+                {{ getDisplayName(vehicule) }}
+              </h5>
+              <div class="vehicle-features mb-3">
+                <span class="me-3"><i class="bi bi-fuel-pump"></i> {{ vehicule.carburant }}</span>
+                <span class="me-3"><i class="bi bi-gear"></i> {{ vehicule.transmission }}</span>
+                <span><i class="bi bi-calendar"></i> {{ vehicule.annee }}</span>
+              </div>
+              
+              <!-- Message d'indisponibilité -->
+              <div class="unavailability-message alert alert-danger mb-3" *ngIf="!isVehicleAvailable(vehicule)">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                {{ vehicule.unavailabilityMessage || 'Ce véhicule est déjà réservé pour cette période' }}
+              </div>
+              
+              <div class="availability-info mb-3" *ngIf="isVehicleAvailable(vehicule)">
+                <div class="d-flex align-items-center">
+                  <i class="bi bi-calendar-check text-success me-2"></i>
+                  <div>
+                    Disponible du <strong>{{ pickupDate | date:'dd/MM/yyyy' }}</strong> 
+                    au <strong>{{ returnDate | date:'dd/MM/yyyy' }}</strong>
+                  </div>
+                </div>
+              </div>
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="price">
+                  <span class="fs-4 fw-bold">{{ vehicule.tarifJournalier }} TND</span>
+                  <span class="text-muted">/jour</span>
+                </div>
+                <button class="btn btn-primary" (click)="viewVehicleDetails(vehicule.id)">
+                  <i class="bi bi-eye me-1"></i> Détails
+                </button>
+              </div>
+            </div>
+            <div class="card-footer bg-white border-top-0">
+              <div class="d-flex align-items-center">
+                <i class="bi bi-shop text-secondary me-2"></i>
+                <div>{{ getAgenceName(vehicule) }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div *ngIf="availableVehicles.length > 6" class="text-center mb-5">
+        <button class="btn btn-outline-primary px-4 py-2" (click)="viewAllVehicles()">
+          Voir tous les {{ availableVehicles.length }} véhicules disponibles 
+          <i class="bi bi-arrow-right ms-2"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- How it works section -->
+<div class="container">
+  <div class="how-works-section">
+    <h2 class="how-works-title">Comment ça marche ?</h2>
+    <div class="row justify-content-center g-4">
+      <div class="col-md-4">
+        <div class="how-works-step">
+          <div class="icon">
+            <i class="bi bi-geo-alt"></i>
+          </div>
+          <h5>1. Choisissez votre lieu</h5>
+          <p>Sélectionnez la ville et les dates qui vous conviennent pour votre location. Nous avons des points de service dans toutes les grandes villes.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="how-works-step">
+          <div class="icon">
+            <i class="bi bi-calendar-check"></i>
+          </div>
+          <h5>2. Sélectionnez votre véhicule</h5>
+          <p>Parcourez notre large gamme de véhicules et choisissez celui qui correspond le mieux à vos besoins et à votre budget.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="how-works-step">
+          <div class="icon">
+            <i class="bi bi-check-circle"></i>
+          </div>
+          <h5>3. Réservez en ligne</h5>
+          <p>Effectuez votre réservation en quelques clics et recevez une confirmation instantanée. C'est simple, rapide et sécurisé.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features Section -->
+  <div class="features-section">
+    <h2 class="section-title text-center mb-4">Nos Garanties Premium</h2>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="feature-card text-center">
+          <i class="bi bi-car-front feature-icon"></i>
+          <h5 class="feature-title">Véhicules Premium</h5>
+          <p class="feature-description">Une flotte exclusive de véhicules haut de gamme régulièrement renouvelée pour votre confort.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card text-center">
+          <i class="bi bi-shield-check feature-icon"></i>
+          <h5 class="feature-title">100% Sécurisé</h5>
+          <p class="feature-description">Réservation et paiement sécurisés. Assurance tous risques incluse pour votre tranquillité.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card text-center">
+          <i class="bi bi-headset feature-icon"></i>
+          <h5 class="feature-title">Service Premium</h5>
+          <p class="feature-description">Une équipe dédiée disponible 24/7 pour vous accompagner tout au long de votre location.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Promotions Section -->
+  <app-home-promotions></app-home-promotions>
+
+  <!-- Popular Vehicles Section -->
+  <div class="popular-vehicles-section">
+    <h2 class="section-title">Nos Véhicules Populaires</h2>
+    
+    <!-- Affichage d'une message de chargement -->
+    <div *ngIf="popularVehicles.length === 0" class="text-center py-4">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Chargement des véhicules populaires...</span>
+      </div>
+      <p class="mt-3">Chargement des véhicules populaires...</p>
+    </div>
+    
+    <div class="row g-4" *ngIf="popularVehicles.length > 0">
+      <div class="col-md-4" *ngFor="let vehicle of popularVehicles">
+        <div class="vehicle-card">
+          <div class="vehicle-image">
+            <img [src]="vehicle.imageUrl || 'assets/images/default-car.jpg'" [alt]="getDisplayName(vehicle)">
+            <div class="vehicle-badge" *ngIf="vehicle.hasPromotion">-{{ vehicle.pourcentageReduction }}%</div>
+          </div>
+          <div class="vehicle-details">
+            <h3 class="vehicle-name">{{ getDisplayName(vehicle) }}</h3>
+            <div class="vehicle-specs">
+              <span><i class="bi bi-gear"></i> {{ vehicle.transmission }}</span>
+              <span><i class="bi bi-fuel-pump"></i> {{ vehicle.carburant }}</span>
+              <span><i class="bi bi-people"></i> {{ vehicle.categorie?.nom || 'Standard' }}</span>
+            </div>
+            <div class="vehicle-price">
+              <!-- Prix avec promotion -->
+              <div *ngIf="vehicle.hasPromotion" class="d-flex flex-column">
+                <span class="text-muted text-decoration-line-through small">{{ vehicle.prixOriginal }} DT</span>
+                <span class="price text-danger">{{ vehicle.prixPromo }} DT</span>
+              </div>
+              <!-- Prix normal -->
+              <span *ngIf="!vehicle.hasPromotion" class="price">{{ vehicle.tarifJournalier }} DT</span>
+              <span class="period">/jour</span>
+            </div>
+            <a [routerLink]="['/vehicules', vehicle.id]" class="btn btn-outline-primary w-100">
+              Voir les détails
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Testimonials Section -->
+  <div class="testimonials-section">
+    <h2 class="section-title">Ce que disent nos clients</h2>
+    <div class="row g-4">
+      <div class="col-md-4" *ngFor="let testimonial of testimonials">
+        <div class="testimonial-card">
+          <div class="testimonial-rating">
+            <i class="bi bi-star-fill" *ngFor="let star of [1,2,3,4,5]"></i>
+          </div>
+          <p class="testimonial-text">"{{testimonial.text}}"</p>
+          <div class="testimonial-author">
+            <app-default-profile-image [name]="testimonial.name"></app-default-profile-image>
+            <div class="testimonial-info">
+              <h5>{{testimonial.name}}</h5>
+              <p>{{testimonial.location}}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Why Choose Us Section -->
+  <div class="why-choose-section">
+    <h2 class="section-title">Pourquoi Nous Choisir</h2>
+    <div class="row g-4">
+      <div class="col-md-3">
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="bi bi-car-front"></i>
+          </div>
+          <div class="stat-number" [countUp]="150">0</div>
+          <div class="stat-label">Véhicules Premium</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="bi bi-people"></i>
+          </div>
+          <div class="stat-number" [countUp]="10000">0</div>
+          <div class="stat-label">Clients Satisfaits</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="bi bi-geo-alt"></i>
+          </div>
+          <div class="stat-number" [countUp]="25">0</div>
+          <div class="stat-label">Villes Couvertes</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="bi bi-trophy"></i>
+          </div>
+          <div class="stat-number" [countUp]="15">0</div>
+          <div class="stat-label">Années d'Expérience</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Newsletter Section -->
+  <div class="newsletter-section">
+    <div class="newsletter-content text-center">
+      <h2 class="section-title">Restez Informé</h2>
+      <p class="newsletter-description mb-4">Inscrivez-vous à notre newsletter pour recevoir nos meilleures offres et nouveautés</p>
+      <form class="newsletter-form" (ngSubmit)="onNewsletterSubmit()" #newsletterForm="ngForm">
+        <div class="input-group mx-auto" style="max-width: 600px;">
+          <input 
+            type="email" 
+            class="form-control" 
+            placeholder="Votre adresse email" 
+            [(ngModel)]="newsletterEmail" 
+            name="email" 
+            required 
+            email
+            #emailInput="ngModel">
+          <button 
+            type="submit" 
+            class="btn btn-primary"
+            [disabled]="newsletterForm.invalid || isNewsletterSubmitting">
+            <i *ngIf="isNewsletterSubmitting" class="bi bi-hourglass-split me-2"></i>
+            <span *ngIf="!isNewsletterSubmitting">S'inscrire</span>
+            <span *ngIf="isNewsletterSubmitting">Traitement...</span>
+          </button>
+        </div>
+        <div *ngIf="emailInput.invalid && emailInput.touched" class="text-danger mt-2">
+          <small *ngIf="emailInput.errors?.['required']">L'adresse email est requise</small>
+          <small *ngIf="emailInput.errors?.['email']">Veuillez entrer une adresse email valide</small>
+        </div>
+        <div *ngIf="newsletterSuccess" class="alert alert-success mt-3">
+          <i class="bi bi-check-circle-fill me-2"></i>
+          Merci ! Vous êtes maintenant inscrit à notre newsletter.
+        </div>
+        <div *ngIf="newsletterError" class="alert alert-danger mt-3">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>
+          {{ newsletterError }}
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Bannière promotionnelle avec grande image -->
+<div class="promo-banner">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-6">
+        <div class="promo-content">
+          <span class="promo-badge">Offre Spéciale</span>
+          <h2 class="promo-title">Découvrez Nos Nouveaux Modèles</h2>
+          <p class="promo-description">Profitez d'une expérience de conduite exceptionnelle avec nos véhicules haut de gamme. Réservez dès maintenant et bénéficiez de <span class="highlight">-15% sur votre première location</span>.</p>
+          <div class="promo-features">
+            <div class="feature-item">
+              <i class="bi bi-check-circle-fill"></i>
+              <span>Véhicules 2024</span>
+            </div>
+            <div class="feature-item">
+              <i class="bi bi-check-circle-fill"></i>
+              <span>GPS inclus</span>
+            </div>
+            <div class="feature-item">
+              <i class="bi bi-check-circle-fill"></i>
+              <span>Assurance complète</span>
+            </div>
+          </div>
+          <a routerLink="/vehicules" class="btn btn-light btn-lg mt-4">
+            Explorer nos véhicules
+            <i class="bi bi-arrow-right ms-2"></i>
+          </a>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="promo-image-container">
+          <div class="promo-image-bg"></div>
+          <img src="assets/car.png" alt="Voiture de luxe" class="promo-image" />
+          <div class="promo-badge-discount">-15%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="footer-brand">
+          
+          <p class="mt-3">Votre partenaire de confiance pour la location de véhicules premium. Nous vous offrons une expérience de conduite exceptionnelle.</p>
+          <div class="social-links">
+            <a href="#" class="social-link"><i class="bi bi-facebook"></i></a>
+            <a href="#" class="social-link"><i class="bi bi-instagram"></i></a>
+            <a href="#" class="social-link"><i class="bi bi-twitter"></i></a>
+            <a href="#" class="social-link"><i class="bi bi-linkedin"></i></a>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-2">
+        <h5 class="footer-title">Navigation</h5>
+        <ul class="footer-links">
+          <li><a routerLink="/">Accueil</a></li>
+          <li><a routerLink="/vehicules">Véhicules</a></li>
+          <li><a routerLink="/agences">Agences</a></li>
+          <li><a routerLink="/promotions">Promotions</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-2">
+        <h5 class="footer-title">Services</h5>
+        <ul class="footer-links">
+          <li><a routerLink="/vehicules">Location courte durée</a></li>
+          <li><a routerLink="/vehicules">Location longue durée</a></li>
+          <li><a routerLink="/agences">Transfert aéroport</a></li>
+          <li><a routerLink="/agences">Chauffeur privé</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-2">
+        <h5 class="footer-title">Aide</h5>
+        <ul class="footer-links">
+          <li><a routerLink="/faq">FAQ</a></li>
+          <li><a routerLink="/conditions-reservation">Conditions de réservation</a></li>
+          <li><a routerLink="/">Politique de confidentialité</a></li>
+          <li><a routerLink="/login">Connexion / Support client</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-2">
+        <h5 class="footer-title">Contact</h5>
+        <ul class="footer-contact">
+          <li><i class="bi bi-geo-alt"></i> Tunisie</li>
+          <li><i class="bi bi-telephone"></i>+216 27379363</li>
+          <li><i class="bi bi-envelope"></i> {{ supportEmail }}</li>
+        </ul>
+      </div>
+      <div class="col-md-6">
+        <div class="payment-methods">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/5/5e/Visa_Inc._logo.svg" alt="Visa" class="payment-logo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/2/2a/Mastercard-logo.svg" alt="Mastercard" class="payment-logo">
+        </div>
+        
+        
+        
+        
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="row">
+        <div class="col-md-12 text-center">
+          <p class="copyright">&copy; 2024 RentEasy. Tous droits réservés.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>

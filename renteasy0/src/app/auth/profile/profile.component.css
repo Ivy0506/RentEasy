@@ -1,0 +1,364 @@
+/* Variables */
+:root {
+  --profile-primary: #3b82f6;
+  --profile-secondary: #f59e0b;
+  --profile-dark: #232323;
+  --profile-light: #f8fafc;
+}
+
+/* Container principal */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem;
+  background: #fff;
+}
+
+/* En-tête avec style */
+h2, .section-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--profile-dark);
+  margin-bottom: 2rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+h2 i, .section-title i {
+  color: var(--profile-secondary);
+}
+
+/* Style de la carte principale */
+.card {
+  background: white;
+  border-radius: 12px;
+  border: none;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+  margin-bottom: 2rem;
+}
+
+.card-body {
+  padding: 2rem;
+}
+
+/* Section titre */
+.section-title {
+  padding-bottom: 1rem;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+/* Informations du profil */
+.profile-info p {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  background: #f8fafc;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.profile-info p:hover {
+  background: #f1f5f9;
+}
+
+.profile-info i {
+  color: var(--profile-secondary);
+  font-size: 1rem;
+  width: 20px;
+  margin-right: 0.75rem;
+}
+
+.profile-info strong {
+  min-width: 100px;
+  color: #475569;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.info-value {
+  color: #1e293b;
+  font-weight: 400;
+}
+
+/* Boutons d'action */
+.action-buttons {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  justify-content: flex-start;
+  padding: 0.5rem;
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.5rem;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.edit-btn {
+  background: #0ea5e9;
+  color: white;
+  border: none;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.edit-btn:hover {
+  background: #38bdf8;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 6px rgba(14, 165, 233, 0.3);
+}
+
+.edit-btn i {
+  font-size: 1.1rem;
+  opacity: 1;
+  margin-right: 8px;
+}
+
+.delete-btn {
+  background: #fee2e2;
+  color: #dc2626;
+  margin-left: auto;
+}
+
+.delete-btn:hover {
+  background: #fecaca;
+  transform: translateY(-1px);
+}
+
+/* Formulaire */
+.form-control {
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  font-size: 0.95rem;
+  transition: all 0.3s ease;
+  background: #f8f9fa;
+}
+
+.form-control:focus {
+  border-color: var(--profile-secondary);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
+  background: white;
+}
+
+label {
+  font-weight: 600;
+  color: #444;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+label i {
+  color: var(--profile-secondary);
+}
+
+/* Alertes */
+.alert {
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 500;
+}
+
+.alert i {
+  font-size: 1.2rem;
+}
+
+.alert-success {
+  background-color: #d1fae5;
+  color: #065f46;
+  border: none;
+}
+
+.alert-danger {
+  background-color: #fee2e2;
+  color: #991b1b;
+  border: none;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .container {
+    padding: 1rem;
+  }
+
+  .card-body {
+    padding: 1.5rem;
+  }
+
+  .action-buttons {
+    flex-direction: column;
+  }
+
+  .action-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .profile-info p {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .profile-info strong {
+    min-width: auto;
+    margin-bottom: 0.25rem;
+  }
+}
+
+/* Ajout des styles pour les badges de statut */
+.reservation-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.status-confirme {
+  background-color: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+.status-en-attente {
+  background-color: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+
+.status-annule {
+  background-color: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.status-icon {
+  font-size: 1rem;
+}
+
+/* Style pour la carte de réservation */
+.reservation-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  margin-bottom: 1rem;
+  transition: all 0.3s ease;
+}
+
+.reservation-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.reservation-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.reservation-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--profile-dark);
+  margin-bottom: 0.5rem;
+}
+
+.reservation-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.reservation-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #6b7280;
+  font-size: 0.95rem;
+}
+
+.reservation-info i {
+  color: var(--profile-secondary);
+  width: 20px;
+}
+
+.reservation-price {
+  font-weight: 700;
+  color: var(--profile-secondary);
+  font-size: 1.1rem;
+  margin-top: 0.5rem;
+}
+
+.reservation-actions {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e5e7eb;
+}
+
+.btn-details {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  background-color: #f3f4f6;
+  color: var(--profile-dark);
+  text-decoration: none;
+  transition: all 0.3s ease;
+  font-size: 0.9rem;
+}
+
+.btn-details:hover {
+  background-color: #e5e7eb;
+  color: var(--profile-secondary);
+}
+
+/* Bouton flottant pour le chatbot */
+.chatbot-float-btn {
+  position: fixed;
+  bottom: 32px;
+  right: 32px;
+  z-index: 1050;
+  background: #3b82f6;
+  color: #fff;
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 16px rgba(59,130,246,0.2);
+  font-size: 2rem;
+  transition: background 0.2s, box-shadow 0.2s;
+  text-decoration: none;
+}
+.chatbot-float-btn:hover {
+  background: #2563eb;
+  box-shadow: 0 8px 24px rgba(37,99,235,0.25);
+  color: #fff;
+  text-decoration: none;
+}

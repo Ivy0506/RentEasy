@@ -1,0 +1,48 @@
+<div class="container mt-4">
+  <h1 class="mb-4">Mes Véhicules Favoris</h1>
+
+  <!-- Message d'erreur -->
+  <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+
+  <!-- État de chargement -->
+  <div *ngIf="loading" class="text-center my-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+  </div>
+
+  <!-- Message si aucun favori -->
+  <div *ngIf="!loading && favoris.length === 0" class="alert alert-info">
+    Vous n'avez pas encore de véhicules favoris.
+  </div>
+
+  <!-- Liste des favoris -->
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    <div *ngFor="let vehicule of favoris" class="col">
+      <div class="card h-100">
+        <img [src]="vehicule.imageUrl" class="card-img-top" [alt]="vehicule.marque + ' ' + vehicule.modele">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <h5 class="card-title">{{ vehicule.marque }} {{ vehicule.modele }}</h5>
+            <button class="btn btn-link text-danger p-0" (click)="removeFavori(vehicule.id)">
+              <i class="bi bi-heart-fill"></i>
+            </button>
+          </div>
+          <p class="card-text">
+            <small class="text-muted">{{ vehicule.categorie?.nom }}</small>
+          </p>
+          <ul class="list-unstyled">
+            <li><i class="bi bi-calendar"></i> {{ vehicule.annee }}</li>
+            <li><i class="bi bi-fuel-pump"></i> {{ vehicule.carburant }}</li>
+            <li><i class="bi bi-gear"></i> {{ vehicule.transmission }}</li>
+            <li><i class="bi bi-speedometer2"></i> {{ vehicule.kilometrage }} km</li>
+          </ul>
+          <div class="d-flex justify-content-between align-items-center mt-3">
+            <span class="h5 mb-0">{{ vehicule.tarifJournalier }} €/jour</span>
+            <a [routerLink]="['/vehicules', vehicule.id]" class="btn btn-primary">Voir détails</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div> 

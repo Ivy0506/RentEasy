@@ -1,0 +1,164 @@
+<div class="container mt-5 mb-5">
+  <div class="row">
+    <div class="col-lg-10 mx-auto">
+      <div class="card shadow-lg border-0">
+        <div class="card-header bg-gradient-primary text-white p-4">
+          <h1 class="h3 mb-0 fw-bold">Foire Aux Questions</h1>
+          <p class="mb-0 mt-2 opacity-75">Tout ce que vous devez savoir sur la location de véhicules</p>
+        </div>
+        
+        <div class="card-body p-4">
+          <!-- Barre de recherche -->
+          <div class="row mb-4">
+            <div class="col-md-8 mx-auto">
+              <div class="input-group">
+                <span class="input-group-text bg-light">
+                  <i class="bi bi-search"></i>
+                </span>
+                <input 
+                  type="text"
+                  class="form-control" 
+                  placeholder="Rechercher une question..."
+                  #searchInput
+                  (keyup)="search(searchInput.value)">
+                <button 
+                  *ngIf="searchTerm" 
+                  class="btn btn-outline-secondary" 
+                  type="button"
+                  (click)="search(''); searchInput.value = ''">
+                  <i class="bi bi-x"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Filtres par catégorie -->
+          <div class="nav-scroller mb-4">
+            <div class="d-flex justify-content-center flex-wrap gap-2">
+              <button 
+                *ngFor="let category of categories"
+                class="btn" 
+                [class.btn-primary]="selectedCategory === category.id"
+                [class.btn-outline-primary]="selectedCategory !== category.id"
+                (click)="changeCategory(category.id)">
+                {{ category.name }}
+              </button>
+            </div>
+          </div>
+          
+          <!-- Résultats de recherche -->
+          <div *ngIf="searchTerm && filteredFaqs.length === 0" class="alert alert-info text-center">
+            <i class="bi bi-info-circle-fill me-2"></i>
+            Aucune question ne correspond à votre recherche "{{ searchTerm }}".
+          </div>
+          
+          <!-- Liste des questions -->
+          <div class="faq-list">
+            <div class="accordion" id="faqAccordion">
+              <div *ngFor="let faq of filteredFaqs; let i = index" class="accordion-item border mb-3 rounded shadow-sm">
+                <h2 class="accordion-header">
+                  <button 
+                    class="accordion-button" 
+                    [class.collapsed]="!faq.isOpen"
+                    type="button" 
+                    (click)="toggleQuestion(faq)">
+                    <span class="me-3 badge" [ngClass]="{
+                      'bg-primary': faq.category === 'reservation',
+                      'bg-success': faq.category === 'vehicules',
+                      'bg-warning': faq.category === 'paiement',
+                      'bg-info': faq.category === 'assurance',
+                      'bg-danger': faq.category === 'retour'
+                    }">
+                      <i class="bi" [ngClass]="{
+                        'bi-calendar-check': faq.category === 'reservation',
+                        'bi-car-front': faq.category === 'vehicules',
+                        'bi-credit-card': faq.category === 'paiement',
+                        'bi-shield-check': faq.category === 'assurance',
+                        'bi-arrow-return-left': faq.category === 'retour'
+                      }"></i>
+                    </span>
+                    {{ faq.question }}
+                  </button>
+                </h2>
+                <div 
+                  class="accordion-collapse collapse" 
+                  [class.show]="faq.isOpen">
+                  <div class="accordion-body">
+                    <p>{{ faq.answer }}</p>
+                    <hr>
+                    <div class="d-flex justify-content-between align-items-center">
+                      <small class="text-muted">
+                        Catégorie: {{ getCategoryName(faq.category) }}
+                      </small>
+                      <div>
+                        <button class="btn btn-sm btn-outline-primary me-2">
+                          <i class="bi bi-share"></i> Partager
+                        </button>
+                        <button class="btn btn-sm btn-outline-success">
+                          <i class="bi bi-hand-thumbs-up"></i> Utile
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Aucune question trouvée -->
+          <div *ngIf="filteredFaqs.length === 0 && !searchTerm" class="alert alert-warning text-center">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            Aucune question disponible dans cette catégorie.
+          </div>
+          
+          <!-- Vous n'avez pas trouvé votre réponse ? -->
+          <div class="text-center mt-5 p-4 bg-light rounded">
+            <h4>Vous n'avez pas trouvé votre réponse ?</h4>
+            <p class="mb-4">Notre équipe de support client est disponible pour vous aider</p>
+            <div class="row justify-content-center">
+              <div class="col-md-4">
+                <div class="contact-method p-3 border rounded mb-3 h-100">
+                  <i class="bi bi-telephone-fill fs-3 text-primary mb-3"></i>
+                  <h5>Par téléphone</h5>
+                  <p class="mb-0">+216 27379363</p>
+                  <small class="text-muted">Lun-Ven, 8h-20h / Sam, 9h-18h</small>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="contact-method p-3 border rounded mb-3 h-100">
+                  <i class="bi bi-envelope-fill fs-3 text-primary mb-3"></i>
+                  <h5>Par email</h5>
+                  <p class="mb-0">support&#64;renteasy.tn</p>
+                  <small class="text-muted">Réponse sous 24h</small>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="contact-method p-3 border rounded mb-3 h-100">
+                  <i class="bi bi-chat-dots-fill fs-3 text-primary mb-3"></i>
+                  <h5>Chat en direct</h5>
+                  <p class="mb-0">Discutez avec un conseiller</p>
+                  <small class="text-muted">Disponible 7j/7, 9h-22h</small>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="text-center mt-5">
+            <a routerLink="/conditions-reservation" class="btn btn-primary me-2">
+              <i class="bi bi-file-text me-1"></i> Conditions de réservation
+            </a>
+            <a routerLink="/" class="btn btn-outline-secondary">
+              <i class="bi bi-house me-1"></i> Retour à l'accueil
+            </a>
+          </div>
+        </div>
+        
+        <div class="card-footer bg-light p-3 text-center">
+          <small class="text-muted">
+            © 2024 RentEasy - Pour toute question juridique, veuillez consulter nos <a routerLink="/conditions-reservation" class="text-decoration-none">conditions générales</a>.
+          </small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

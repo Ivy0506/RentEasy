@@ -1,0 +1,243 @@
+<div class="container mt-4">
+  <button class="btn btn-outline-primary mb-3" (click)="goBack()">
+    <i class="bi bi-arrow-left"></i> Retour à la liste
+  </button>
+
+  <!-- Message d'erreur -->
+  <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+  
+  <!-- Message de succès -->
+  <div *ngIf="successMsg" class="alert alert-success">{{ successMsg }}</div>
+
+  <!-- État de chargement -->
+  <div *ngIf="loading" class="text-center my-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+  </div>
+
+  <!-- Détails du véhicule -->
+  <div *ngIf="!loading && vehicule" class="row">
+    <div class="col-md-6">
+      <div class="card">
+        <img [src]="vehicule.imageUrl" class="card-img-top" [alt]="getVehiculeAltText(vehicule)">
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <h2 class="card-title">{{ getMarqueName(vehicule) }} {{ getModeleName(vehicule) }}</h2>
+            <button class="btn btn-link p-0" (click)="toggleFavori()">
+              <i class="bi" [class.bi-heart-fill]="isFavori" [class.bi-heart]="!isFavori"></i>
+            </button>
+          </div>
+          <p class="card-text">
+            <span class="badge bg-primary">{{ vehicule.categorie?.nom }}</span>
+          </p>
+          <div class="row mt-4">
+            <div class="col-md-6">
+              <h5>Caractéristiques</h5>
+              <ul class="list-unstyled">
+                <li><i class="bi bi-calendar"></i> Année: {{ vehicule.annee }}</li>
+                <li><i class="bi bi-fuel-pump"></i> Carburant: {{ vehicule.carburant }}</li>
+                <li><i class="bi bi-gear"></i> Transmission: {{ vehicule.transmission }}</li>
+                <li><i class="bi bi-gear-wide-connected"></i> Boîte: {{ vehicule.boite }}</li>
+                <li><i class="bi bi-speedometer2"></i> Kilométrage: {{ vehicule.kilometrage }} km</li>
+              </ul>
+            </div>
+            <div class="col-md-6">
+              <h5>Tarifs et disponibilité</h5>
+              <ul class="list-unstyled">
+                <li *ngIf="!hasPromotion">
+                  <i class="bi bi-cash"></i> Tarif journalier: {{ vehicule.tarifJournalier }} DT
+                </li>
+                <li *ngIf="hasPromotion" class="mb-2">
+                  <div class="badge bg-danger mb-1">PROMOTION -{{ promotionPourcentage }}%</div>
+                  <div>
+                    <span class="text-decoration-line-through me-2">{{ prixOriginal }} DT</span>
+                    <span class="fw-bold text-danger">{{ prixAvecPromotion }} DT</span> par jour
+                  </div>
+                </li>
+                <li>
+                  <i class="bi" 
+                     [class.bi-check-circle-fill]="vehicule.disponible" 
+                     [class.text-success]="vehicule.disponible"
+                     [class.bi-x-circle-fill]="!vehicule.disponible"
+                     [class.text-danger]="!vehicule.disponible"></i>
+                  Statut: <span [class.text-success]="vehicule.disponible" [class.text-danger]="!vehicule.disponible">
+                    <strong>{{ vehicule.disponible ? 'Disponible' : 'Non disponible' }}</strong>
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div class="mt-4">
+            <button class="btn btn-lg w-100 mb-3" 
+                    [class.btn-primary]="vehicule.disponible" 
+                    [class.btn-secondary]="!vehicule.disponible"
+                    [disabled]="!vehicule.disponible || reserving" 
+                    (click)="reserver()" 
+                    *ngIf="!showReservationForm">
+              <i class="bi me-2" 
+                 [class.bi-calendar-check]="vehicule.disponible" 
+                 [class.bi-x-circle]="!vehicule.disponible"></i>
+              {{ vehicule.disponible ? 'Réserver maintenant' : 'Véhicule non disponible' }}
+            </button>
+            
+            <!-- Alerte concernant la disponibilité -->
+            <div *ngIf="!vehicule.disponible && !showReservationForm" class="alert alert-warning">
+              <i class="bi bi-exclamation-triangle-fill me-2"></i>
+              <strong>Véhicule non disponible pour la période sélectionnée.</strong><br>
+              Veuillez vérifier d'autres dates ou consulter d'autres véhicules de notre catalogue.
+            </div>
+            
+            <!-- Formulaire de réservation multi-étapes -->
+            <div *ngIf="showReservationForm" class="card card-body mb-3">
+              <!-- Étape 1: Sélection des dates et options -->
+              <div *ngIf="currentStep === ReservationStep.SELECTION_DATES">
+                <h4 class="mb-3">Étape 1: Sélection des dates et options</h4>
+                <div class="row mb-3">
+                  <div class="col">
+                    <label for="dateDebut" class="form-label">Date de début</label>
+                    <input type="date" id="dateDebut" class="form-control" [(ngModel)]="dateDebut" name="dateDebut">
+                  </div>
+                  <div class="col">
+                    <label for="dateFin" class="form-label">Date de fin</label>
+                    <input type="date" id="dateFin" class="form-control" [(ngModel)]="dateFin" name="dateFin">
+                  </div>
+                </div>
+                
+                <!-- Options section -->
+                <div class="mb-3">
+                  <label class="form-label">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <span>Options disponibles pour ce véhicule</span>
+                      <small *ngIf="vehicule?.agence?.nom" class="text-muted">(Agence: {{ vehicule.agence?.nom }})</small>
+                    </div>
+                  </label>
+                  <div *ngIf="loadingOptions" class="text-center">
+                    <div class="spinner-border spinner-border-sm" role="status">
+                      <span class="visually-hidden">Chargement des options...</span>
+                    </div>
+                  </div>
+                  <div *ngIf="options.length === 0 && !loadingOptions" class="text-muted">
+                    Aucune option disponible pour cette agence
+                  </div>
+                  <div class="list-group">
+                    <div *ngFor="let option of options" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                      <div>
+                        <div class="form-check">
+                          <input class="form-check-input" type="checkbox" 
+                                 [id]="'option-' + option.id" 
+                                 [checked]="isOptionSelected(option.id)"
+                                 (change)="toggleOption(option.id)">
+                          <label class="form-check-label" [for]="'option-' + option.id">
+                            {{ option.nom }} - {{ option.description }}
+                          </label>
+                        </div>
+                      </div>
+                      <span class="badge bg-info">{{ option.tarif }} DT/jour</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="d-flex gap-2">
+                  <button class="btn btn-primary flex-fill" (click)="nextStep()">Continuer</button>
+                  <button class="btn btn-secondary flex-fill" type="button" (click)="annulerReservationForm()">Annuler</button>
+                </div>
+              </div>
+              
+              <!-- Étape 2: Récapitulatif de la réservation -->
+              <div *ngIf="currentStep === ReservationStep.RECAPITULATIF">
+                <h4 class="mb-3">Récapitulatif de votre réservation</h4>
+                
+                <div class="mb-4">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span>Dates</span>
+                    <span class="text-muted">{{ formData.dateDebut | date:'dd/MM/yyyy' }} au {{ formData.dateFin | date:'dd/MM/yyyy' }}</span>
+                  </div>
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span>Durée</span>
+                    <span class="text-muted">{{ calculerNombreJours(formData.dateDebut, formData.dateFin) }} jours</span>
+                  </div>
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span>Prix par jour</span>
+                    <span class="text-muted">{{ prixJournalier }} DT</span>
+                  </div>
+                  <div class="d-flex justify-content-between align-items-center mb-2" *ngIf="optionsSelectionnees.length > 0">
+                    <span>Options</span>
+                    <span class="text-muted">{{ calculerPrixOptions() }} DT</span>
+                  </div>
+                  <hr>
+                  <div class="d-flex justify-content-between align-items-center">
+                    <span class="fw-bold">Total</span>
+                    <span class="fw-bold">{{ calculerPrixTotal() }} DT</span>
+                  </div>
+                </div>
+                
+                <div class="alert alert-info mb-3">
+                  <i class="bi bi-info-circle me-2"></i>
+                  En confirmant votre réservation, vous acceptez nos <a routerLink="/conditions-reservation" class="alert-link" target="_blank">conditions de réservation</a>.
+                </div>
+                
+                <div class="d-flex gap-2">
+                  <button class="btn btn-secondary flex-fill" type="button" (click)="previousStep()">Retour</button>
+                  <button class="btn btn-primary flex-fill" (click)="finaliserReservation()">Confirmer la réservation</button>
+                </div>
+              </div>
+              
+              <!-- Étape 3: Paiement -->
+              <div *ngIf="currentStep === ReservationStep.PAIEMENT" class="mt-4">
+                <h3>Paiement sécurisé</h3>
+                <div class="alert alert-info">
+                  <i class="fas fa-lock"></i> Le paiement est sécurisé par Stripe
+                </div>
+
+                <!-- Conteneur pour les éléments de paiement Stripe -->
+                <div id="stripe-payment-element" class="mb-4">
+                  <!-- Les éléments de paiement Stripe seront injectés ici -->
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                  <button class="btn btn-secondary" (click)="previousStep()">
+                    <i class="fas fa-arrow-left"></i> Retour
+                  </button>
+                  <button class="btn btn-primary" (click)="processPayment()" [disabled]="paymentProcessing">
+                    <i class="fas fa-lock"></i> 
+                    <span *ngIf="!paymentProcessing">Payer {{ recapitulatif.total }} DT</span>
+                    <span *ngIf="paymentProcessing">
+                      <i class="fas fa-spinner fa-spin"></i> Traitement en cours...
+                    </span>
+                  </button>
+                </div>
+              </div>
+              
+              <!-- Étape 4: Confirmation -->
+              <div *ngIf="currentStep === ReservationStep.CONFIRMATION" class="alert alert-success mt-4">
+                <i class="fas fa-check-circle"></i> {{ successMsg }}
+              </div>
+            </div>
+            <div *ngIf="error" class="alert alert-danger mt-2">{{ error }}</div>
+            <div *ngIf="successMsg" class="alert alert-success mt-2">{{ successMsg }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Section Avis -->
+  <div class="row mt-4" *ngIf="!loading && vehicule">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-body">
+          <!-- Debug: Afficher l'ID du véhicule -->
+          <p class="text-muted small">ID du véhicule: {{ vehicule.id }}</p>
+          
+          <!-- Composant d'avis avec l'ID du véhicule -->
+          <app-avis-list [vehiculeId]="vehicule.id"></app-avis-list>
+        </div>
+      </div>
+    </div>
+  </div>
+</div> 

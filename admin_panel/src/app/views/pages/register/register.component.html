@@ -1,0 +1,255 @@
+<div class="bg-light dark:bg-transparent min-vh-100 d-flex flex-row align-items-center">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8 col-md-10 col-xl-7">
+        <c-card class="mx-4">
+          <c-card-body class="p-4">
+            <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" cForm>
+              <h1>Inscription</h1>
+              <p class="text-body-secondary">Créer un compte pour une nouvelle agence</p>
+              
+              <!-- Success/Error Messages -->
+              <div *ngIf="successMessage" class="alert alert-success mb-3">
+                {{ successMessage }}
+              </div>
+              
+              <div *ngIf="errorMessage" class="alert alert-danger mb-3">
+                {{ errorMessage }}
+              </div>
+              
+              <!-- Hidden role field -->
+              <input type="hidden" formControlName="role">
+              
+              <!-- First Name -->
+              <c-input-group class="mb-3">
+                <span cInputGroupText>
+                  <i class="cil-user"></i>
+                </span>
+                <input 
+                  cFormControl
+                  autoComplete="given-name" 
+                  formControlName="prenom"
+                  placeholder="Prénom" 
+                />
+              </c-input-group>
+              <div *ngIf="registerForm.get('prenom')?.touched && registerForm.get('prenom')?.errors" class="text-danger mb-3">
+                <small *ngIf="registerForm.get('prenom')?.errors?.['required']">Le prénom est requis</small>
+                <small *ngIf="registerForm.get('prenom')?.errors?.['minlength']">Le prénom doit comporter au moins 2 caractères</small>
+              </div>
+              
+              <!-- Last Name -->
+              <c-input-group class="mb-3">
+                <span cInputGroupText>
+                  <i class="cil-user"></i>
+                </span>
+                <input 
+                  cFormControl
+                  autoComplete="family-name" 
+                  formControlName="nom"
+                  placeholder="Nom" 
+                />
+              </c-input-group>
+              <div *ngIf="registerForm.get('nom')?.touched && registerForm.get('nom')?.errors" class="text-danger mb-3">
+                <small *ngIf="registerForm.get('nom')?.errors?.['required']">Le nom est requis</small>
+                <small *ngIf="registerForm.get('nom')?.errors?.['minlength']">Le nom doit comporter au moins 2 caractères</small>
+              </div>
+              
+              <!-- Email -->
+              <c-input-group class="mb-3">
+                <span cInputGroupText>&#64;</span>
+                <input 
+                  cFormControl
+                  autoComplete="email" 
+                  formControlName="email"
+                  placeholder="Email"
+                  type="email" 
+                />
+              </c-input-group>
+              <div *ngIf="registerForm.get('email')?.touched && registerForm.get('email')?.errors" class="text-danger mb-3">
+                <small *ngIf="registerForm.get('email')?.errors?.['required']">L'email est requis</small>
+                <small *ngIf="registerForm.get('email')?.errors?.['email']">Veuillez entrer un email valide</small>
+              </div>
+              
+              <!-- Phone Number -->
+              <c-input-group class="mb-3">
+                <span cInputGroupText>
+                  <i class="cil-phone"></i>
+                </span>
+                <input 
+                  cFormControl
+                  autoComplete="tel" 
+                  formControlName="telephone"
+                  placeholder="Numéro de téléphone" 
+                />
+              </c-input-group>
+              <div *ngIf="registerForm.get('telephone')?.touched && registerForm.get('telephone')?.errors" class="text-danger mb-3">
+                <small *ngIf="registerForm.get('telephone')?.errors?.['required']">Le numéro de téléphone est requis</small>
+                <small *ngIf="registerForm.get('telephone')?.errors?.['pattern']">Veuillez entrer un numéro de téléphone valide</small>
+              </div>
+              
+              <!-- Address -->
+              <c-input-group class="mb-3">
+                <span cInputGroupText>
+                  <i class="cil-location-pin"></i>
+                </span>
+                <input 
+                  cFormControl
+                  autoComplete="street-address" 
+                  formControlName="adresse"
+                  placeholder="Adresse" 
+                />
+              </c-input-group>
+              <div *ngIf="registerForm.get('adresse')?.touched && registerForm.get('adresse')?.errors" class="text-danger mb-3">
+                <small *ngIf="registerForm.get('adresse')?.errors?.['required']">L'adresse est requise</small>
+              </div>
+              
+              <!-- City -->
+              <c-input-group class="mb-3">
+                <span cInputGroupText>
+                  <i class="cil-location-pin"></i>
+                </span>
+                <input 
+                  cFormControl
+                  autoComplete="address-level2" 
+                  formControlName="ville"
+                  placeholder="Ville (optionnelle)" 
+                />
+              </c-input-group>
+              
+              <!-- Postal Code -->
+              <c-input-group class="mb-3">
+                <span cInputGroupText>
+                  <i class="cil-location-pin"></i>
+                </span>
+                <input 
+                  cFormControl
+                  autoComplete="postal-code" 
+                  formControlName="codePostal"
+                  placeholder="Code postal" 
+                />
+              </c-input-group>
+              <div *ngIf="registerForm.get('codePostal')?.touched && registerForm.get('codePostal')?.errors" class="text-danger mb-3">
+                <small *ngIf="registerForm.get('codePostal')?.errors?.['required']">Le code postal est requis</small>
+                <small *ngIf="registerForm.get('codePostal')?.errors?.['pattern']">Veuillez entrer un code postal valide</small>
+              </div>
+              
+              <!-- Country -->
+              <c-input-group class="mb-3">
+                <span cInputGroupText>
+                  <i class="cil-globe"></i>
+                </span>
+                <input 
+                  cFormControl
+                  autoComplete="country-name" 
+                  formControlName="pays"
+                  placeholder="Pays (optionnel)" 
+                />
+              </c-input-group>
+              
+              <!-- Agency Information -->
+              <h4 class="mt-4 mb-3">Informations de l'agence</h4>
+              
+              <!-- Tax Registration Number -->
+              <c-input-group class="mb-3">
+                <span cInputGroupText>
+                  <i class="cil-file"></i>
+                </span>
+                <input 
+                  cFormControl
+                  formControlName="matriculeFiscal"
+                  placeholder="Numéro d'immatriculation fiscale" 
+                />
+              </c-input-group>
+              <div *ngIf="registerForm.get('matriculeFiscal')?.touched && registerForm.get('matriculeFiscal')?.errors" class="text-danger mb-3">
+                <small *ngIf="registerForm.get('matriculeFiscal')?.errors?.['required']">Le numéro d'immatriculation fiscale est requis</small>
+              </div>
+              
+              <!-- Opening Hours -->
+              <c-input-group class="mb-3">
+                <span cInputGroupText>
+                  <i class="cil-clock"></i>
+                </span>
+                <input 
+                  cFormControl
+                  type="time"
+                  formControlName="horairesOuverture"
+                  placeholder="Heures d'ouverture" 
+                />
+              </c-input-group>
+              <div *ngIf="registerForm.get('horairesOuverture')?.touched && registerForm.get('horairesOuverture')?.errors" class="text-danger mb-3">
+                <small *ngIf="registerForm.get('horairesOuverture')?.errors?.['required']">Les heures d'ouverture sont requises</small>
+              </div>
+              
+              <!-- Closing Hours -->
+              <c-input-group class="mb-3">
+                <span cInputGroupText>
+                  <i class="cil-clock"></i>
+                </span>
+                <input 
+                  cFormControl
+                  type="time"
+                  formControlName="horairesFermeture"
+                  placeholder="Heures de fermeture" 
+                />
+              </c-input-group>
+              <div *ngIf="registerForm.get('horairesFermeture')?.touched && registerForm.get('horairesFermeture')?.errors" class="text-danger mb-3">
+                <small *ngIf="registerForm.get('horairesFermeture')?.errors?.['required']">Les heures de fermeture sont requises</small>
+              </div>
+              
+              <!-- Password -->
+              <c-input-group class="mb-3">
+                <span cInputGroupText>
+                  <i class="cil-lock-locked"></i>
+                </span>
+                <input 
+                  cFormControl
+                  autoComplete="new-password" 
+                  formControlName="motDePasse"
+                  placeholder="Mot de passe"
+                  type="password" 
+                />
+              </c-input-group>
+              <div *ngIf="registerForm.get('motDePasse')?.touched && registerForm.get('motDePasse')?.errors" class="text-danger mb-3">
+                <small *ngIf="registerForm.get('motDePasse')?.errors?.['required']">Le mot de passe est requis</small>
+                <small *ngIf="registerForm.get('motDePasse')?.errors?.['minlength']">Le mot de passe doit comporter au moins 6 caractères</small>
+              </div>
+              
+              <!-- Confirm Password -->
+              <c-input-group class="mb-4">
+                <span cInputGroupText>
+                  <i class="cil-lock-locked"></i>
+                </span>
+                <input 
+                  cFormControl
+                  autoComplete="new-password" 
+                  formControlName="motDePasseConfirmation"
+                  placeholder="Confirmer le mot de passe"
+                  type="password" 
+                />
+              </c-input-group>
+              <div *ngIf="registerForm.get('motDePasseConfirmation')?.touched && 
+                          (registerForm.get('motDePasseConfirmation')?.errors?.['required'] || 
+                           registerForm.get('motDePasseConfirmation')?.errors?.['passwordMismatch'])" 
+                   class="text-danger mb-3">
+                <small *ngIf="registerForm.get('motDePasseConfirmation')?.errors?.['required']">La confirmation du mot de passe est requise</small>
+                <small *ngIf="registerForm.get('motDePasseConfirmation')?.errors?.['passwordMismatch']">Les mots de passe ne correspondent pas</small>
+              </div>
+              
+              <!-- Submit button -->
+              <div class="d-grid gap-2 mb-3">
+                <button cButton color="success" type="submit" [disabled]="registerForm.invalid || loading">
+                  <span *ngIf="loading" class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                  Créer l'agence
+                </button>
+              </div>
+              
+              <div class="text-center">
+                <a routerLink="/login">Retour à la connexion</a>
+              </div>
+            </form>
+          </c-card-body>
+        </c-card>
+      </div>
+    </div>
+  </div>
+</div>

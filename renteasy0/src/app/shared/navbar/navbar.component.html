@@ -1,0 +1,177 @@
+<nav class="navbar navbar-expand-lg shadow-sm py-2">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" routerLink="/">
+      <img 
+        src="/assets/images/logotest.png" 
+        alt="Logo" 
+        class="navbar-logo"
+        style="height: 100px; width: auto; margin: 10px 0;">
+    </a>
+    
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto align-items-center gap-3">
+        <li class="nav-item">
+          <a class="nav-link nav-btn" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
+            <i class="bi bi-house-door"></i> Accueil
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link nav-btn" routerLink="/vehicules" routerLinkActive="active">
+            <i class="bi bi-car-front"></i> Nos véhicules
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link nav-btn" routerLink="/promotions" routerLinkActive="active">
+            <i class="bi bi-tag"></i> Promotions
+          </a>
+        </li>
+        
+        <li class="nav-item">
+          <a class="nav-link nav-btn" routerLink="/agences" routerLinkActive="active">
+            <i class="bi bi-building"></i> Nos agences
+          </a>
+        </li>
+        
+        <!-- Notifications Dropdown -->
+        <li class="nav-item dropdown" *ngIf="isLoggedIn">
+          <a class="nav-link nav-btn position-relative notification-bell" 
+             id="notificationDropdown"
+             data-bs-toggle="dropdown" 
+             data-bs-auto-close="outside"
+             href="#" 
+             role="button" 
+             aria-expanded="false">
+            <i class="bi bi-bell"></i>
+            <span class="notification-badge" *ngIf="unreadCount > 0">
+              {{ unreadCount }}
+            </span>
+          </a>
+          <div class="dropdown-menu dropdown-menu-end notifications-dropdown" 
+               aria-labelledby="notificationDropdown">
+            <div class="notifications-header">
+              <h3>
+                <i class="bi bi-bell me-2"></i>
+                Notifications
+                <span *ngIf="unreadCount > 0" class="badge bg-danger ms-2">{{ unreadCount }}</span>
+              </h3>
+              <button class="mark-all-read" (click)="markAllAsRead(); $event.stopPropagation()" *ngIf="unreadCount > 0">
+                <i class="bi bi-check2-all me-1"></i>
+                Tout marquer comme lu
+              </button>
+            </div>
+
+            <!-- Email notification toggle -->
+            <div class="notifications-settings">
+              <div class="form-check form-switch">
+                <input class="form-check-input" 
+                       type="checkbox" 
+                       role="switch" 
+                       id="emailNotificationsSwitch"
+                       [checked]="emailNotificationsEnabled"
+                       (change)="toggleEmailNotifications(); $event.stopPropagation()">
+                <label class="form-check-label" for="emailNotificationsSwitch">
+                  <i class="bi bi-envelope me-2"></i>
+                  Recevoir par email
+                </label>
+              </div>
+            </div>
+
+            <div class="notifications-list">
+              <div *ngIf="notifications.length === 0" class="no-notifications">
+                <i class="bi bi-bell-slash"></i>
+                <p>Aucune notification</p>
+              </div>
+              
+              <div *ngFor="let notification of notifications" 
+                   class="notification-item"
+                   [class.unread]="!notification.read"
+                   [class.clickable]="notification.type === 'PROMOTION_CREATED' && notification.data?.vehiculeId"
+                   (click)="markAsRead(notification, $event)">
+                <div class="notification-icon" [ngClass]="{
+                  'promotion-icon': notification.type === 'PROMOTION_CREATED' || notification.type === 'PROMOTION_UPDATED',
+                  'read': notification.read
+                }">
+                  <i class="bi" [ngClass]="{
+                    'bi-megaphone': notification.type === 'PROMOTION_CREATED',
+                    'bi-pencil-square': notification.type === 'PROMOTION_UPDATED',
+                    'bi-bell': !['PROMOTION_CREATED', 'PROMOTION_UPDATED'].includes(notification.type)
+                  }"></i>
+                </div>
+                <div class="notification-content">
+                  <h6 class="notification-title">{{ notification.title }}</h6>
+                  <p class="notification-message">{{ notification.message }}</p>
+                  <!-- Optionnel : Afficher le pourcentage de réduction -->
+                  <span class="promotion-discount" *ngIf="notification.data?.pourcentage">
+                    -{{ notification.data.pourcentage }}%
+                  </span>
+                  <small>
+                    <i class="bi bi-clock"></i>
+                    {{ notification.createdAt | date:'dd/MM/yyyy HH:mm' }}
+                    <span *ngIf="notification.type === 'PROMOTION_CREATED' || notification.type === 'PROMOTION_UPDATED'" 
+                          class="view-promotion">
+                      <i class="bi bi-arrow-right"></i> Voir les détails
+                    </span>
+                  </small>
+                </div>
+                <button class="delete-notification" 
+                        (click)="deleteNotification(notification, $event)"
+                        [attr.aria-label]="'Supprimer la notification'">
+                  <i class="bi bi-x"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </li>
+        
+        <!-- Menu non connecté -->
+        <li class="nav-item" *ngIf="!isLoggedIn">
+          <a class="nav-link nav-btn register" routerLink="/login">
+            <i class="bi bi-box-arrow-in-right"></i> Connexion
+          </a>
+        </li>
+        <li class="nav-item" *ngIf="!isLoggedIn">
+          <a class="nav-link nav-btn register" routerLink="/register">
+            <i class="bi bi-person-plus"></i> Inscription
+          </a>
+        </li>
+        
+        <!-- Menu utilisateur connecté -->
+        <li class="nav-item dropdown" *ngIf="isLoggedIn">
+          <a class="nav-link dropdown-toggle user-menu-btn" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <div class="user-avatar">
+              <i class="bi bi-person-circle"></i>
+            </div>
+            <span class="user-name">{{ user?.nom || 'Mon compte' }}</span>
+          </a>
+          <div class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+            <a class="dropdown-item" routerLink="/profile">
+              <i class="bi bi-person"></i> Mon Profil
+            </a>
+            <a class="dropdown-item" routerLink="/messages">
+              <i class="bi bi-chat-dots"></i> Messages
+              <span *ngIf="unreadMessageCount > 0" class="badge bg-primary ms-2">{{ unreadMessageCount }}</span>
+            </a>
+            <a class="dropdown-item" routerLink="/reservations">
+              <i class="bi bi-calendar-check"></i> Mes Réservations
+            </a>
+            <a class="dropdown-item" routerLink="/wishlist">
+              <i class="bi bi-heart"></i> Ma Liste de Souhaits
+            </a>
+            <a class="dropdown-item" routerLink="/reviews">
+              <i class="bi bi-star"></i> Mes Avis
+            </a>
+            <div class="dropdown-divider"></div>
+            <a class="dropdown-item" (click)="logout()">
+              <i class="bi bi-box-arrow-right"></i> Déconnexion
+            </a>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+

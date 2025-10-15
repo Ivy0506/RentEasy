@@ -1,0 +1,78 @@
+.badge {
+  padding: 0.5em 1em;
+  font-size: 0.875rem;
+}
+
+.badge-en_attente {
+  background-color: #ffc107;
+  color: #000;
+}
+
+.badge-payee {
+  background-color: #28a745;
+  color: #fff;
+}
+
+.badge-annulee {
+  background-color: #dc3545;
+  color: #fff;
+}
+
+.badge-terminee {
+  background-color: #6c757d;
+  color: #fff;
+}
+
+.table-responsive {
+  margin-bottom: 1rem;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  border-radius: 0.25rem;
+}
+
+.table th {
+  background-color: #f8f9fa;
+  border-bottom: 2px solid #dee2e6;
+}
+
+.table td {
+  vertical-align: middle;
+}
+
+.card {
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+  border: none;
+  border-radius: 0.5rem;
+}
+
+.card-img-top {
+  border-top-left-radius: 0.5rem;
+  border-top-right-radius: 0.5rem;
+  object-fit: cover;
+  height: 200px;
+}
+
+.btn {
+  padding: 0.5rem 1rem;
+  border-radius: 0.25rem;
+  font-weight: 500;
+}
+
+.btn-outline-primary:hover {
+  background-color: #007bff;
+  color: white;
+}
+
+.btn-outline-danger:hover {
+  background-color: #dc3545;
+  color: white;
+}
+
+.btn-outline-success:hover {
+  background-color: #28a745;
+  color: white;
+}
+
+.spinner-border {
+  width: 3rem;
+  height: 3rem;
+} 

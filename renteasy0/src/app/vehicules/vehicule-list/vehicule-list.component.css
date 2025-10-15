@@ -1,0 +1,34 @@
+.card {
+  transition: transform 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.card-img-top {
+  height: 200px;
+  object-fit: cover;
+}
+
+.filters-section {
+  background-color: #f8f9fa;
+  padding: 20px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.sort-buttons .btn {
+  margin-right: 5px;
+}
+
+.pagination {
+  margin-top: 20px;
+}
+
+/* Style pour indiquer un filtre actif */
+.active-filter {
+  border-color: var(--primary-color) !important; /* Ou une autre indication visuelle */
+  box-shadow: 0 0 0 0.2rem rgba(255, 153, 0, 0.25); /* Léger halo */
+} 

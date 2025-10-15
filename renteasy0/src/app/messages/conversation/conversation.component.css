@@ -1,0 +1,100 @@
+/* src/app/messages/conversation/conversation.component.css */
+.message-thread {
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 15px;
+  max-height: 500px;
+  overflow-y: auto;
+  background-color: #f9f9f9;
+}
+
+.message-item {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 10px;
+}
+
+.message-bubble {
+  max-width: 75%;
+  padding: 10px 15px;
+  border-radius: 10px;
+  box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.13);
+  position: relative;
+  word-wrap: break-word;
+}
+
+.message-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 5px;
+  font-size: 0.8em;
+  color: #666;
+}
+
+.message-sender {
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+}
+
+.message-sender i {
+  margin-right: 5px;
+}
+
+.message-date {
+  margin-left: 10px;
+}
+
+.message-content {
+  margin-bottom: 0;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+/* Sent messages (by current user) */
+.message-item.sent {
+  /* Removed justify-content: flex-end to keep all messages aligned left */
+}
+
+.message-item.sent .message-bubble {
+  background-color: #dcf8c6;
+  align-self: flex-start;
+  border-radius: 10px 10px 10px 0;
+}
+
+.message-item.sent .message-header {
+  color: #333;
+}
+
+.message-item.sent .message-bubble * {
+  color: #333; /* Force all text inside sent message bubble to be dark */
+}
+
+/* Received messages */
+.message-item.received {
+  justify-content: flex-start;
+}
+
+.message-item.received .message-bubble {
+  background-color: #e0e0e0;
+  align-self: flex-start;
+  border-radius: 10px 10px 0 10px;
+}
+
+.message-item.received .message-header {
+  color: #5a6268;
+}
+
+.reply-form .input-group {
+  align-items: flex-end;
+}
+
+.reply-form textarea {
+  resize: none;
+}
+
+.reply-form button {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+} 

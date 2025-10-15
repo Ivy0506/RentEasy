@@ -1,0 +1,32 @@
+<div class="container mt-4">
+  <h1 class="mb-4">Catégories de Véhicules</h1>
+
+  <!-- Message d'erreur -->
+  <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+
+  <!-- État de chargement -->
+  <div *ngIf="loading" class="text-center my-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+  </div>
+
+  <!-- Liste des catégories -->
+  <div class="row row-cols-1 row-cols-md-3 g-4">
+    <div *ngFor="let categorie of categories" class="col">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="categorie-avatar">
+            <i class="fas" [ngClass]="categorie.icon"></i>
+          </div>
+          <h5 class="card-title">{{ categorie.nom }}</h5>
+          <p class="card-text">{{ categorie.description }}</p>
+          <a [routerLink]="['/vehicules']" [queryParams]="{categorieId: categorie.id}" class="btn btn-primary">
+            <i class="fas fa-arrow-right"></i>
+            Voir les véhicules
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

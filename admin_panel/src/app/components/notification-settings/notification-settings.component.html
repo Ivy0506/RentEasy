@@ -1,0 +1,36 @@
+<div class="notification-settings">
+  <div class="header">
+    <h2>Notification Settings</h2>
+    <div class="role-selector">
+      <button 
+        [class.active]="currentRole === NotificationRole.SUPER_ADMIN"
+        (click)="changeRole(NotificationRole.SUPER_ADMIN)">
+        Super Admin
+      </button>
+      <button 
+        [class.active]="currentRole === NotificationRole.ADMIN_AGENCE"
+        (click)="changeRole(NotificationRole.ADMIN_AGENCE)">
+        Admin Agence
+      </button>
+    </div>
+  </div>
+
+  <div class="notifications-list">
+    <div class="notification-item" *ngFor="let config of notificationConfigs">
+      <div class="notification-header">
+        <mat-slide-toggle
+          [checked]="config.enabled"
+          (change)="toggleNotification(config)">
+        </mat-slide-toggle>
+        <div class="notification-info">
+          <h3>{{ config.type }}</h3>
+          <p class="description">{{ config.description }}</p>
+          <p class="example">Example: {{ config.exampleTrigger }}</p>
+        </div>
+      </div>
+      <div class="notification-details">
+        <span class="recipient">Default Recipient: {{ config.defaultRecipient }}</span>
+      </div>
+    </div>
+  </div>
+</div> 

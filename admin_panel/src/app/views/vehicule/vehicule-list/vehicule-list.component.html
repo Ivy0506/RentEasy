@@ -1,0 +1,286 @@
+<div class="container card p-3" style="border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+  <h2 class="text-primary mb-4" style="color: #3f51b5; font-weight: 600;">Liste des Véhicules</h2>
+
+  <!-- Success/Error Messages -->
+  <div *ngIf="successMessage" class="alert alert-success" style="background-color: rgba(76, 175, 80, 0.1); border-color: rgba(76, 175, 80, 0.5); color: #4caf50; border-radius: 8px;">
+    {{ successMessage }}
+  </div>
+  <div *ngIf="errorMessage" class="alert alert-danger" style="background-color: rgba(244, 67, 54, 0.1); border-color: rgba(244, 67, 54, 0.5); color: #f44336; border-radius: 8px;">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Add Vehicle Button -->
+  <div class="d-flex justify-content-end">
+    <button class="btn btn-primary mb-3" (click)="openAddVehiculeModal()" style="background-color: #3f51b5; border-color: #3f51b5;">
+      ➕ Ajouter un Véhicule
+    </button>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div *ngIf="isLoading" class="text-center my-5">
+    <div class="spinner-border text-primary" role="status" style="color: #3f51b5;">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+    <p class="mt-2">Chargement des véhicules...</p>
+  </div>
+
+  <!-- Vehicles Table -->
+  <table class="table table-bordered table-hover" *ngIf="!isLoading" style="border-collapse: separate; border-spacing: 0; border-radius: 8px; overflow: hidden;">
+    <thead style="background-color: #757de8; color: white;">
+      <tr>
+        <th style="padding: 12px 15px;">Image</th>
+        <th style="padding: 12px 15px;">Matricule</th>
+        <th style="padding: 12px 15px;">Catégorie</th>
+        <th style="padding: 12px 15px;">Marque</th>
+        <th style="padding: 12px 15px;">Modèle</th>
+        <th style="padding: 12px 15px;">Couleur</th>
+        <th style="padding: 12px 15px;">Prix par Jour</th>
+        <th style="padding: 12px 15px;" *ngIf="userRole === 'SUPER_ADMIN'">Agence</th>
+        <th style="padding: 12px 15px;">Disponibilité</th>
+        <th style="padding: 12px 15px;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let vehicule of vehicles; let i = index"
+          (click)="openDetailsModal(vehicule)"
+          class="vehicle-row"
+          [ngStyle]="{'background-color': vehicule.hasPromotion ? '#fffbe6' : (i % 2 === 0 ? 'rgba(0,0,0,0.02)' : 'white')}"
+          style="transition: background-color 0.2s;">
+        <td style="padding: 12px 15px; vertical-align: middle; position: relative;">
+          <img 
+            *ngIf="vehicule.imageUrl || vehicule.image" 
+            [src]="vehicule.imageUrl || vehicule.image" 
+            alt="Photo du véhicule" 
+            class="img-thumbnail" 
+            style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px;"
+            onerror="this.src='assets/img/car-placeholder.svg'; this.onerror='';"
+          />
+          <span *ngIf="!vehicule.imageUrl && !vehicule.image" class="text-muted">
+            <img src="assets/img/car-placeholder.svg" alt="Pas d'image" class="img-thumbnail" style="width: 60px; height: 60px; object-fit: contain; border-radius: 4px;">
+          </span>
+        </td>
+        <td style="padding: 12px 15px; vertical-align: middle;">{{ vehicule.matricule }}</td>
+        <td style="padding: 12px 15px; vertical-align: middle;">{{ vehicule.categorie?.nom || vehicule.categorie }}</td>
+        <td style="padding: 12px 15px; vertical-align: middle;">{{ vehicule.marque }}</td>
+        <td style="padding: 12px 15px; vertical-align: middle;">{{ vehicule.modele }}</td>
+        <td style="padding: 12px 15px; vertical-align: middle;">{{ vehicule.couleur }}</td>
+        <td style="padding: 12px 15px; text-align: center; vertical-align: middle;">
+          <ng-container *ngIf="hasActivePromotion(vehicule); else noPromoPrice">
+            <span style="text-decoration: line-through; color: #b71c1c; margin-right: 0.5em;">{{ vehicule.prixOriginal || vehicule.tarifJournalier || vehicule.prix }} TND</span>
+            <span style="font-weight: bold; color: #388e3c;">{{ getPromotionPrice(vehicule) }} TND</span>
+            <span class="badge bg-danger ms-2" style="background: linear-gradient(90deg, #ff512f 0%, #f09819 100%); color: white; font-weight: bold;">-{{ getPromotionPercentage(vehicule) }}%</span>
+          </ng-container>
+          <ng-template #noPromoPrice>
+            {{ vehicule.tarifJournalier || vehicule.prix }} TND
+          </ng-template>
+        </td>
+        <td style="padding: 12px 15px; vertical-align: middle;" *ngIf="userRole === 'SUPER_ADMIN'">
+          <span *ngIf="vehicule?.agence?.nom">{{ vehicule?.agence?.nom }}</span>
+          <span *ngIf="!vehicule?.agence?.nom" class="text-muted">Non assigné</span>
+        </td>
+        <td style="padding: 12px 15px; vertical-align: middle;">
+          <span class="badge" [ngClass]="{'bg-success': vehicule.disponible, 'bg-danger': !vehicule.disponible}">
+            {{ vehicule.disponible ? 'Disponible' : 'Indisponible' }}
+          </span>
+        </td>
+        <td style="padding: 12px 15px; vertical-align: middle;" (click)="$event.stopPropagation()">
+          <button class="btn btn-sm me-2" style="background-color: #ff9800; color: white; border: none;" (click)="openEditVehiculeModal(vehicule)">
+            ✏️ Modifier
+          </button>
+          <button *ngIf="vehicule.id" 
+                  class="btn btn-danger me-2" 
+                  style="background-color: #dc3545; color: white; border: none;" 
+                  (click)="deleteVehicule(toString(vehicule.id))">
+            <i class="bi bi-trash"></i> Supprimer
+          </button>
+          <button class="btn btn-info me-2" style="color: white; border: none;" (click)="openPromotionModal(vehicule)">
+            ⚡ Promotion
+          </button>
+          <button class="btn btn-secondary" style="color: white; border: none;" (click)="openDetailsModal(vehicule)">
+            🔍 Détails
+          </button>
+        </td>
+      </tr>
+      <tr *ngIf="!isLoading && vehicles.length === 0">
+        <td colspan="9" class="text-center py-4">Aucun véhicule trouvé</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Vehicule Form Component with slide-in animation -->
+<div class="slide-modal" *ngIf="showManageModal" [@slideInOut]="showManageModal ? 'in' : 'out'">
+  <app-vehicule-form 
+    [vehicule]="selectedVehicule"
+    [marques]="marques"
+    [modeles]="modeles"
+    [categories]="categories"
+    [couleurs]="couleurs"
+    (close)="handleModalClose($event)">
+  </app-vehicule-form>
+</div>
+
+<!-- Success message -->
+<div *ngIf="successMessage" class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div class="toast show" role="alert" style="border-radius: 8px; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);">
+    <div class="toast-header" style="background-color: #4caf50; color: white; border-radius: 8px 8px 0 0;">
+      <strong class="me-auto">Succès</strong>
+      <button type="button" class="btn-close" (click)="successMessage = null"></button>
+    </div>
+    <div class="toast-body" style="background-color: white;">
+      {{ successMessage }}
+    </div>
+  </div>
+</div>
+
+<!-- Promotion Management Modal -->
+<div class="modal fade show d-block" tabindex="-1" *ngIf="promotionModalVehicule" style="background: rgba(0,0,0,0.4);">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content rounded-4">
+      <div class="modal-header bg-info text-white rounded-top-4">
+        <h5 class="modal-title">
+          <i class="bi bi-lightning-charge me-2"></i>
+          Promotions pour {{ promotionModalVehicule.matricule }}
+        </h5>
+        <button type="button" class="btn-close" (click)="closePromotionModal()"></button>
+      </div>
+      <div class="modal-body">
+        <button class="btn btn-success mb-3" (click)="showAddPromotionForm = !showAddPromotionForm">
+          <i class="bi bi-plus-circle"></i> {{ showAddPromotionForm ? 'Annuler' : 'Ajouter une promotion' }}
+        </button>
+        <form *ngIf="showAddPromotionForm" (ngSubmit)="addPromotion()" class="mb-4 row g-3 align-items-end">
+          <div class="col-md-2">
+            <label for="pourcentage" class="form-label">% Réduction</label>
+            <input type="number" id="pourcentage" class="form-control" [(ngModel)]="newPromotion.pourcentage" name="pourcentage" min="1" max="100" required>
+          </div>
+          <div class="col-md-2">
+            <label for="disponibilite" class="form-label">Disponible</label>
+            <select id="disponibilite" class="form-select" [(ngModel)]="newPromotion.disponibilite" name="disponibilite">
+              <option [ngValue]="true">Oui</option>
+              <option [ngValue]="false">Non</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label for="status" class="form-label">Statut</label>
+            <select id="status" class="form-select" [(ngModel)]="newPromotion.status" name="status">
+              <option value="actif">Actif</option>
+              <option value="inactif">Inactif</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label for="startDate" class="form-label">Début</label>
+            <input type="date" id="startDate" class="form-control" [(ngModel)]="newPromotion.startDate" name="startDate">
+          </div>
+          <div class="col-md-3">
+            <label for="endDate" class="form-label">Fin</label>
+            <input type="date" id="endDate" class="form-control" [(ngModel)]="newPromotion.endDate" name="endDate">
+          </div>
+          <div class="col-12 text-end">
+            <button type="submit" class="btn btn-primary">Ajouter</button>
+          </div>
+        </form>
+        <div *ngIf="isPromotionLoading" class="text-center my-4">
+          <div class="spinner-border text-info" role="status"></div>
+        </div>
+        <table *ngIf="!isPromotionLoading && promotionList.length > 0" class="table table-bordered table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>#</th>
+              <th>% Réduction</th>
+              <th>Disponible</th>
+              <th>Statut</th>
+              <th>Début</th>
+              <th>Fin</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let promo of promotionList; let i = index">
+              <td>{{ i + 1 }}</td>
+              <td>{{ promo.pourcentage }}%</td>
+              <td>
+                <span class="badge" [ngClass]="promo.disponibilite ? 'bg-success' : 'bg-secondary'">
+                  {{ promo.disponibilite ? 'Oui' : 'Non' }}
+                </span>
+              </td>
+              <td>
+                <span class="badge" [ngClass]="promo.status === 'actif' ? 'bg-info' : 'bg-warning'">
+                  {{ promo.status }}
+                </span>
+              </td>
+              <td>{{ promo.startDate ? (promo.startDate | date:'shortDate') : '-' }}</td>
+              <td>{{ promo.endDate ? (promo.endDate | date:'shortDate') : '-' }}</td>
+              <td>
+                <button class="btn btn-sm btn-primary me-2" (click)="editPromotion(promo)"><i class="bi bi-pencil"></i></button>
+                <button class="btn btn-sm btn-danger" (click)="deletePromotion(promo)"><i class="bi bi-trash"></i></button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div *ngIf="!isPromotionLoading && promotionList.length === 0" class="alert alert-info text-center">
+          Aucune promotion trouvée pour ce véhicule.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary rounded-pill" (click)="closePromotionModal()">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Details Modal -->
+<div class="modal fade show d-block" tabindex="-1" *ngIf="detailsModalVehicule" style="background: rgba(0,0,0,0.4);">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content rounded-4">
+      <div class="modal-header bg-secondary text-white rounded-top-4">
+        <h5 class="modal-title"><i class="bi bi-search me-2"></i>Détails du véhicule</h5>
+        <button type="button" class="btn-close" (click)="closeDetailsModal()"></button>
+      </div>
+      <div class="modal-body row">
+        <div class="col-md-5 text-center">
+          <img [src]="detailsModalVehicule.imageUrl || detailsModalVehicule.image || 'assets/img/car-placeholder.svg'" alt="Photo du véhicule" class="img-fluid rounded-3 mb-3" style="max-height: 300px; object-fit: contain;">
+        </div>
+        <div class="col-md-7">
+          <ul class="list-group list-group-flush">
+            <li class="list-group-item"><strong>Matricule:</strong> {{ detailsModalVehicule.matricule }}</li>
+            <li class="list-group-item"><strong>Marque:</strong> {{ detailsModalVehicule.marque?.nom || detailsModalVehicule.marque }}</li>
+            <li class="list-group-item"><strong>Modèle:</strong> {{ detailsModalVehicule.modele?.nom || detailsModalVehicule.modele }}</li>
+            <li class="list-group-item"><strong>Catégorie:</strong> {{ detailsModalVehicule.categorie?.nom || detailsModalVehicule.categorie }}</li>
+            <li class="list-group-item"><strong>Couleur:</strong> {{ detailsModalVehicule.couleur }}</li>
+            <li class="list-group-item"><strong>Prix par Jour:</strong> 
+              <ng-container *ngIf="hasActivePromotion(detailsModalVehicule); else regularPrice">
+                <span style="text-decoration: line-through; color: #b71c1c; margin-right: 0.5em;">{{ detailsModalVehicule.prixOriginal || detailsModalVehicule.tarifJournalier || detailsModalVehicule.prix }} TND</span>
+                <span style="font-weight: bold; color: #388e3c;">{{ getPromotionPrice(detailsModalVehicule) }} TND</span>
+                <span class="badge bg-danger ms-2" style="background: linear-gradient(90deg, #ff512f 0%, #f09819 100%); color: white; font-weight: bold;">-{{ getPromotionPercentage(detailsModalVehicule) }}%</span>
+              </ng-container>
+              <ng-template #regularPrice>
+                {{ detailsModalVehicule.tarifJournalier || detailsModalVehicule.prix }} TND
+              </ng-template>
+            </li>
+            <li class="list-group-item"><strong>Disponibilité:</strong> <span class="badge" [ngClass]="{'bg-success': detailsModalVehicule.disponible, 'bg-danger': !detailsModalVehicule.disponible}">{{ detailsModalVehicule.disponible ? 'Disponible' : 'Indisponible' }}</span></li>
+            <li class="list-group-item"><strong>Année:</strong> {{ detailsModalVehicule.annee }}</li>
+            <li class="list-group-item"><strong>Agence:</strong> {{ detailsModalVehicule.agence?.nom }}</li>
+            <li class="list-group-item"><strong>Carburant:</strong> {{ detailsModalVehicule.carburant }}</li>
+            <li class="list-group-item"><strong>Transmission:</strong> {{ detailsModalVehicule.transmission }}</li>
+            <li class="list-group-item"><strong>Kilométrage:</strong> {{ detailsModalVehicule.kilometrage }} km</li>
+            <li class="list-group-item"><strong>Description:</strong> {{ detailsModalVehicule.description }}</li>
+            <li class="list-group-item" *ngIf="hasActivePromotion(detailsModalVehicule)">
+              <strong>Promotion:</strong> {{ getPromotionPercentage(detailsModalVehicule) }}%
+              <span *ngIf="detailsModalVehicule.promotion?.createdAt">
+                (active depuis {{ detailsModalVehicule.promotion?.createdAt | date:'shortDate' }})
+              </span>
+              <span *ngIf="detailsModalVehicule.promotion?.startDate && detailsModalVehicule.promotion?.endDate">
+                (du {{ detailsModalVehicule.promotion?.startDate | date:'shortDate' }} 
+                au {{ detailsModalVehicule.promotion?.endDate | date:'shortDate' }})
+              </span>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-info rounded-pill text-white" (click)="openPromotionModal(detailsModalVehicule)">⚡ Gérer la promotion</button>
+        <button class="btn btn-secondary rounded-pill" (click)="closeDetailsModal()">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>

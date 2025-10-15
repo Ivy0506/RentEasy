@@ -1,0 +1,33 @@
+form {
+    padding: .5rem
+}
+
+.section {
+    background: #fff;
+    border-radius: .5rem;
+    padding: 1rem;
+    margin-bottom: 1rem
+}
+
+.section-title {
+    font-weight: 600;
+    border-bottom: 1px solid #e9ecef;
+    margin-bottom: 1rem
+}
+
+.form-label:after {
+    content: '*';
+    color: #dc3545
+}
+
+.form-label:not([for="nom"]):not([for="email"]):not([for="telephone"]):not([for="adresse"]):after {
+    content: none
+}
+
+.is-invalid {
+    border-color: #dc3545
+}
+
+.invalid-feedback {
+    color: #dc3545
+}

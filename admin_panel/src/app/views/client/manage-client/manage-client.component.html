@@ -1,0 +1,57 @@
+<div class="modal-backdrop fade show" *ngIf="showModal" style="display: block"></div>
+
+<div class="modal fade show d-block" tabindex="-1" *ngIf="showModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          {{ isNewClient ? 'Ajouter un client' : 'Modifier le client' }}
+        </h5>
+        <button type="button" class="btn-close" (click)="cancel()"></button>
+      </div>
+      <div class="modal-body">
+        <form (ngSubmit)="save()" #clientForm="ngForm">
+          <div class="mb-3">
+            <label for="prenom" class="form-label">Prénom</label>
+            <input type="text" class="form-control" id="prenom" [(ngModel)]="currentClient.prenom" name="prenom" required>
+          </div>
+          <div class="mb-3">
+            <label for="nom" class="form-label">Nom</label>
+            <input type="text" class="form-control" id="nom" [(ngModel)]="currentClient.nom" name="nom" required>
+          </div>
+          <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <input type="email" class="form-control" id="email" [(ngModel)]="currentClient.email" name="email" required email>
+          </div>
+          <div class="mb-3">
+            <label for="telephone" class="form-label">Téléphone</label>
+            <input type="tel" class="form-control" id="telephone" [(ngModel)]="currentClient.telephone" name="telephone" required>
+          </div>
+          <div class="mb-3">
+            <label for="adresse" class="form-label">Adresse</label>
+            <textarea class="form-control" id="adresse" [(ngModel)]="currentClient.adresse" name="adresse" rows="2"></textarea>
+          </div>
+          <div class="mb-3" *ngIf="isNewClient">
+            <label for="motDePasse" class="form-label">Mot de passe</label>
+            <input type="password" class="form-control" id="motDePasse" [(ngModel)]="currentClient.motDePasse" name="motDePasse" [required]="isNewClient">
+          </div>
+          <div class="mb-3">
+            <label for="actif" class="form-label">Statut</label>
+            <select class="form-control" id="actif" [(ngModel)]="currentClient.actif" name="actif">
+              <option [ngValue]="true">Actif</option>
+              <option [ngValue]="false">Inactif</option>
+            </select>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="cancel()">
+              Annuler
+            </button>
+            <button type="submit" class="btn btn-primary" [disabled]="!clientForm.form.valid">
+              {{ isNewClient ? 'Ajouter' : 'Enregistrer' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

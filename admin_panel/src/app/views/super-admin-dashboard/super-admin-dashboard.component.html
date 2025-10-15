@@ -1,0 +1,226 @@
+<div class="dashboard-container" #dashboardToExport>
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+      <h2>Super Admin Dashboard</h2>
+      <div class="dashboard-date">{{ today | date : "fullDate" }}</div>
+    </div>
+  
+    <div class="quick-actions no-print">
+      <button class="quick-btn" (click)="addAgence()">
+        <span class="material-icons">add_business</span> Ajouter une agence 
+      </button>
+      <button class="quick-btn" (click)="viewAdmins()">
+        <span class="material-icons">supervisor_account</span> Voir les admins
+        d'agences
+      </button>
+      <button class="quick-btn" (click)="manageUsers()">
+        <span class="material-icons">manage_accounts</span> Gestion des
+        utilisateurs/rôles
+      </button>
+    </div>
+  
+    <!-- General Overview (KPIs) -->
+    <div class="stats-section">
+      <h3>Vue d'ensemble</h3>
+      <div class="stats-grid">
+        <!-- Total Users -->
+        <div class="stats-card">
+          <div class="stats-icon">
+            <span class="material-icons">people</span>
+          </div>
+          <div class="stats-content">
+            <h4>Utilisateurs</h4>
+            <div class="stats-value">{{ stats?.userRoleBreakdown?.total || 0 }}</div>
+            <div class="stats-breakdown">
+              <span>Clients: {{ stats?.userRoleBreakdown?.clients || 0 }}</span>
+              <span>Admins: {{ stats?.userRoleBreakdown?.adminsAgence || 0 }}</span>
+            </div>
+          </div>
+        </div>
+  
+        <!-- Total Vehicles -->
+        <div class="stats-card">
+          <div class="stats-icon">
+            <span class="material-icons">directions_car</span>
+          </div>
+          <div class="stats-content">
+            <h4>Véhicules</h4>
+            <div class="stats-value">{{ stats?.vehicleStatusBreakdown?.total || 0 }}</div>
+            <div class="stats-breakdown">
+              <span>Disponibles: {{ stats?.vehicleStatusBreakdown?.available || 0 }}</span>
+              <span>En location: {{ stats?.vehicleStatusBreakdown?.rented || 0 }}</span>
+            </div>
+          </div>
+        </div>
+  
+        <!-- Total Reservations -->
+        <div class="stats-card">
+          <div class="stats-icon">
+            <span class="material-icons">event_note</span>
+          </div>
+          <div class="stats-content">
+            <h4>Réservations</h4>
+            <div class="stats-value">{{ stats?.reservationStatusBreakdown?.total || 0 }}</div>
+            <div class="stats-breakdown">
+              <span>À venir: {{ stats?.reservationStatusBreakdown?.upcoming || 0 }}</span>
+              <span>En cours: {{ stats?.reservationStatusBreakdown?.ongoing || 0 }}</span>
+            </div>
+          </div>
+        </div>
+  
+        <!-- Total Revenue -->
+        <div class="stats-card">
+          <div class="stats-icon">
+            <span class="material-icons">payments</span>
+          </div>
+          <div class="stats-content">
+            <h4>Revenus</h4>
+            <div class="stats-value">{{ stats?.revenueBreakdown?.year | number:'1.0-0' }} TND</div>
+            <div class="stats-breakdown">
+              <span>Aujourd'hui: {{ stats?.revenueBreakdown?.today | number:'1.0-0' }} TND</span>
+              <span>Ce mois: {{ stats?.revenueBreakdown?.month | number:'1.0-0' }} TND</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  
+    <!-- Detailed Stats -->
+    <div class="charts-section">
+      <div class="charts-grid">
+        <!-- Top Rented Vehicles -->
+        <div class="chart-container">
+          <h4>Top Véhicules</h4>
+          <canvas
+            baseChart
+            [data]="topVehiculesChartData"
+            [type]="topVehiculesChartType"
+            [options]="topVehiculesChartOptions"
+          ></canvas>
+        </div>
+  
+        <!-- Revenue Breakdown -->
+        <div class="chart-container">
+          <h4>Revenus par Catégorie</h4>
+          <canvas
+            baseChart
+            [data]="revenueGroupedBarChartData"
+            [type]="revenueGroupedBarChartType"
+            [options]="revenueGroupedBarChartOptions"
+          ></canvas>
+        </div>
+  
+        <!-- Booking Trends -->
+        <div class="chart-container">
+          <h4>Tendances des Réservations</h4>
+          <canvas
+            baseChart
+            [data]="monthlyRevenueLineChartData"
+            [type]="monthlyRevenueLineChartType"
+            [options]="monthlyRevenueLineChartOptions"
+          ></canvas>
+        </div>
+  
+        <!-- Vehicle Availability -->
+        <div class="chart-container">
+          <h4>Disponibilité des Véhicules</h4>
+          <canvas
+            baseChart
+            [data]="agencesStatusBarChartData"
+            [type]="agencesStatusBarChartType"
+            [options]="agencesStatusBarChartOptions"
+          ></canvas>
+        </div>
+
+        <!-- Agency Status Chart -->
+        <div class="chart-container">
+          <h4>Statut des Agences</h4>
+          <div class="row">
+            <div class="col-md-6">
+              <canvas
+                baseChart
+                [data]="agenceStatusPieChartData"
+                [type]="agenceStatusPieChartType"
+                [options]="agenceStatusPieChartOptions"
+              ></canvas>
+            </div>
+            <div class="col-md-6">
+              <c-card>
+                <c-card-header>
+                  <strong>Agences Actives ({{ activeAgenciesList.length }})</strong>
+                </c-card-header>
+                <c-card-body>
+                  <ul class="list-group">
+                    <li *ngFor="let agency of activeAgenciesList" class="list-group-item">
+                      <span class="status-indicator active"></span> {{ agency.nom }}
+                    </li>
+                    <li *ngIf="activeAgenciesList.length === 0" class="list-group-item text-muted">Aucune agence active.</li>
+                  </ul>
+                </c-card-body>
+              </c-card>
+              <c-card class="mt-3">
+                <c-card-header>
+                  <strong>Agences Inactives ({{ inactiveAgenciesList.length }})</strong>
+                </c-card-header>
+                <c-card-body>
+                  <ul class="list-group">
+                    <li *ngFor="let agency of inactiveAgenciesList" class="list-group-item">
+                       <span class="status-indicator inactive"></span> {{ agency.nom }}
+                    </li>
+                    <li *ngIf="inactiveAgenciesList.length === 0" class="list-group-item text-muted">Aucune agence inactive.</li>
+                  </ul>
+                </c-card-body>
+              </c-card>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  
+    <!-- Recent Activities and Alerts -->
+    <div class="activities-section">
+      <div class="activities-grid">
+        <!-- Recent Activities -->
+        <div class="activities-card">
+          <h4>Activités Récentes</h4>
+          <div class="activities-list">
+            <div *ngFor="let activity of stats?.recentActivities" class="activity-item">
+              <div class="activity-icon">
+                <span class="material-icons">{{ getActivityIcon(activity.title) }}</span>
+              </div>
+              <div class="activity-content">
+                <div class="activity-title">{{ activity.title }}</div>
+                <div class="activity-description">{{ activity.description }}</div>
+                <div class="activity-time">{{ activity.time | date:'short' }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  
+    <!-- Export Button -->
+    <button class="export-btn no-print" (click)="exportToPDF()">
+      <span class="material-icons">download</span> Exporter les statistiques
+    </button>
+  
+    <!-- Error/Loading -->
+    <div *ngIf="loading" class="loading">
+      <p>Chargement des statistiques...</p>
+    </div>
+    <div *ngIf="error" class="error">
+      <p>{{ error }}</p>
+    </div>
+  </div>
+  
+  <div
+    #testExport
+    style="background: yellow; color: black; padding: 20px; margin-bottom: 16px"
+  >
+    <h2>Test Export Area</h2>
+    <p>This is a test. If you see this in the canvas, html2canvas works.</p>
+  </div>
+  <button (click)="exportTestDiv()" style="margin-bottom: 24px">
+    Export Test Div
+  </button>
+  

@@ -1,0 +1,192 @@
+<!-- src/app/messages/message-list/message-list.component.html -->
+<div class="messages-page-container">
+  <div class="container">
+    <div class="messages-header">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="mb-0">Mes Messages</h1>
+        <button class="new-message-btn" (click)="openNewMessageModal()">
+          <i class="bi bi-plus-circle me-2"></i>
+          Nouveau Message
+        </button>
+      </div>
+
+      <!-- Alert messages -->
+      <div *ngIf="error" class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        {{ error }}
+      </div>
+      <div *ngIf="successMessage" class="alert alert-success" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        {{ successMessage }}
+      </div>
+
+      <!-- Tabs for Sent/Received -->
+      <ul class="nav nav-tabs">
+        <li class="nav-item">
+          <button class="nav-link" [class.active]="activeTab === 'received'" (click)="activeTab = 'received'; loadMessages()">
+            <i class="bi bi-inbox me-2"></i>
+            Boîte de réception
+            <span class="badge bg-primary ms-2" *ngIf="receivedMessages.length">{{ receivedMessages.length }}</span>
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" [class.active]="activeTab === 'sent'" (click)="activeTab = 'sent'; loadMessages()">
+            <i class="bi bi-send me-2"></i>
+            Messages envoyés
+            <span class="badge bg-primary ms-2" *ngIf="sentMessages.length">{{ sentMessages.length }}</span>
+          </button>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Loading state -->
+    <div *ngIf="loading" class="d-flex justify-content-center my-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Chargement...</span>
+      </div>
+    </div>
+
+    <!-- Messages Container -->
+    <div class="messages-container">
+      <!-- Received Messages -->
+      <div *ngIf="activeTab === 'received' && !loading">
+        <div *ngIf="receivedMessages.length === 0" class="text-center py-5">
+          <i class="bi bi-inbox text-secondary" style="font-size: 3rem;"></i>
+          <p class="mt-3 text-secondary">Aucun message reçu</p>
+        </div>
+        <div class="message-card" *ngFor="let message of receivedMessages" (click)="showConversation(message.id)">
+          <div class="message-details">
+            <div class="message-sender">
+              <i class="bi bi-person-circle"></i>
+              {{ getMessageRecipient(message) }}
+            </div>
+            <div class="message-subject">{{ message.sujet || 'Pas de sujet' }}</div>
+            <div class="message-preview">{{ truncateContent(message.contenu) }}</div>
+          </div>
+          <div class="d-flex flex-column align-items-end">
+            <div class="timestamp">{{ message.dateEnvoi | date:'short' }}</div>
+            <div class="mt-2">
+              <span class="badge bg-primary" *ngIf="message.status === 'unread'">Nouveau</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sent Messages -->
+      <div *ngIf="activeTab === 'sent' && !loading">
+        <div *ngIf="sentMessages.length === 0" class="text-center py-5">
+          <i class="bi bi-send text-secondary" style="font-size: 3rem;"></i>
+          <p class="mt-3 text-secondary">Aucun message envoyé</p>
+        </div>
+        <div class="message-card" *ngFor="let message of sentMessages" (click)="showConversation(message.id)">
+          <div class="message-details">
+            <div class="message-sender">
+              <i class="bi bi-building"></i>
+              {{ getMessageRecipient(message) }}
+            </div>
+            <div class="message-subject">{{ message.sujet || 'Pas de sujet' }}</div>
+            <div class="message-preview">{{ truncateContent(message.contenu) }}</div>
+          </div>
+          <div class="timestamp">{{ message.dateEnvoi | date:'short' }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- New Message Modal -->
+    <div class="modal-overlay" *ngIf="showNewMessageModal">
+      <div class="modal show">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title">
+                <i class="bi bi-envelope-plus me-2"></i>
+                Nouveau Message
+              </h5>
+              <button type="button" class="btn-close" (click)="closeNewMessageModal()" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <form (ngSubmit)="sendNewMessage()" #messageForm="ngForm">
+                <div class="form-group">
+                  <label for="recipientAgence" class="form-label">
+                    <i class="bi bi-building me-2"></i>
+                    Destinataire
+                  </label>
+                  <!-- Show selected agency if we have one -->
+                  <div *ngIf="selectedAgence" class="form-control-static">
+                    <div class="d-flex align-items-center">
+                      <i class="bi bi-building me-2"></i>
+                      {{ selectedAgence.nom }}
+                    </div>
+                  </div>
+                  <!-- Show dropdown only if no agency is pre-selected -->
+                  <ng-container *ngIf="!selectedAgence">
+                    <select 
+                      class="form-select" 
+                      id="recipientAgence" 
+                      [(ngModel)]="selectedRecipientAgenceId" 
+                      name="selectedRecipientAgenceId" 
+                      required
+                      #agenceSelect="ngModel">
+                      <option value="">Sélectionnez une agence</option>
+                      <option *ngFor="let agence of agences" [value]="agence.id">{{ agence.nom }}</option>
+                    </select>
+                    <div class="invalid-feedback" *ngIf="agenceSelect.invalid && (agenceSelect.dirty || agenceSelect.touched)">
+                      Veuillez sélectionner une agence
+                    </div>
+                  </ng-container>
+                </div>
+
+                <div class="form-group">
+                  <label for="newMessageSubject" class="form-label">
+                    <i class="bi bi-tag me-2"></i>
+                    Sujet
+                  </label>
+                  <input 
+                    type="text" 
+                    class="form-control" 
+                    id="newMessageSubject" 
+                    [(ngModel)]="newMessageSubject" 
+                    name="newMessageSubject"
+                    placeholder="Entrez le sujet de votre message">
+                </div>
+
+                <div class="form-group">
+                  <label for="newMessageContent" class="form-label">
+                    <i class="bi bi-chat-text me-2"></i>
+                    Message
+                  </label>
+                  <textarea 
+                    class="form-control" 
+                    id="newMessageContent" 
+                    [(ngModel)]="newMessageContent" 
+                    name="newMessageContent" 
+                    rows="5" 
+                    required
+                    #messageContent="ngModel"
+                    placeholder="Rédigez votre message ici..."></textarea>
+                  <div class="invalid-feedback" *ngIf="messageContent.invalid && (messageContent.dirty || messageContent.touched)">
+                    Le contenu du message est requis
+                  </div>
+                </div>
+
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" (click)="closeNewMessageModal()">
+                    <i class="bi bi-x-circle me-2"></i>
+                    Annuler
+                  </button>
+                  <button 
+                    type="submit" 
+                    class="btn btn-primary" 
+                    [disabled]="messageForm.invalid || loading">
+                    <i class="bi bi-send me-2"></i>
+                    {{ loading ? 'Envoi en cours...' : 'Envoyer' }}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div> 

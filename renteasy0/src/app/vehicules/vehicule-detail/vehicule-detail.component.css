@@ -1,0 +1,90 @@
+.card {
+  margin-bottom: 20px;
+}
+
+.card-img-top {
+  height: 400px;
+  object-fit: cover;
+}
+
+.vehicle-info {
+  margin-top: 20px;
+}
+
+.vehicle-info h5 {
+  color: #333;
+  margin-bottom: 15px;
+}
+
+.vehicle-info ul li {
+  margin-bottom: 10px;
+}
+
+.vehicle-info i {
+  margin-right: 10px;
+  color: #007bff;
+}
+
+.badge {
+  font-size: 1rem;
+  padding: 8px 12px;
+}
+
+.btn-favorite {
+  color: #dc3545;
+  border: none;
+  background: none;
+  padding: 0;
+}
+
+.btn-favorite:hover {
+  color: #c82333;
+}
+
+/* Styles pour l'indisponibilité */
+.text-danger {
+  color: #dc3545 !important;
+}
+
+.text-success {
+  color: #28a745 !important;
+}
+
+/* Alerte d'indisponibilité */
+.alert-warning {
+  border-left: 4px solid #ffc107;
+}
+
+/* Bouton désactivé */
+.btn-secondary:disabled {
+  background-color: #6c757d;
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Animation pour l'icône d'indisponibilité */
+.bi-x-circle-fill {
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+}
+
+/* Message d'erreur */
+.alert-danger {
+  border-left: 4px solid #dc3545;
+  background-color: rgba(220, 53, 69, 0.1);
+  color: #721c24;
+} 

@@ -1,0 +1,357 @@
+<div class="card mb-4">
+  <div class="card-header bg-primary text-white">
+    <h4>
+      <i class="bi bi-car-front me-2"></i>
+      {{ isEditMode ? 'Modifier le Véhicule' : 'Ajouter un Véhicule' }}
+    </h4>
+  </div>
+  <div class="card-body">
+    <!-- Loading spinner -->
+    <div *ngIf="loading" class="text-center my-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Chargement...</span>
+      </div>
+      <p class="mt-2">Chargement...</p>
+    </div>
+
+    <!-- Error message -->
+    <div *ngIf="error" class="alert alert-danger">
+      {{ error }}
+    </div>
+
+    <!-- Debug: Show filtered models -->
+    <div>
+      <strong>Filtered Models:</strong> {{ filteredModels | json }}
+    </div>
+
+    <!-- Vehicle form -->
+    <form [formGroup]="vehiculeForm" (ngSubmit)="onSubmit()" *ngIf="!loading">
+      <div class="row">
+        <!-- Basic Information -->
+        <div class="col-md-6">
+          <div class="card mb-4">
+            <div class="card-header bg-light">
+              <h5>Informations de Base</h5>
+            </div>
+            <div class="card-body">
+              <div class="form-group mb-3">
+                <label for="matricule">Matricule / Immatriculation *</label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  id="matricule" 
+                  formControlName="matricule" 
+                  required
+                  [class.is-invalid]="vehiculeForm.get('matricule')?.invalid && vehiculeForm.get('matricule')?.touched">
+                <div class="invalid-feedback" *ngIf="vehiculeForm.get('matricule')?.errors?.['required']">
+                  Le matricule est requis
+                </div>
+              </div>
+
+              <div class="form-group mb-3">
+                <label for="marqueId">Marque *</label>
+                <select 
+                  id="marqueId" 
+                  class="form-control" 
+                  formControlName="marqueId" 
+                  required
+                  (change)="onMarqueChange()"
+                  [class.is-invalid]="vehiculeForm.get('marqueId')?.invalid && vehiculeForm.get('marqueId')?.touched">
+                  <option value="">Sélectionnez une marque</option>
+                  <option *ngFor="let marque of marques" [value]="marque.id">{{ marque.nom }}</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="vehiculeForm.get('marqueId')?.errors?.['required']">
+                  La marque est requise
+                </div>
+              </div>
+
+              <div class="form-group mb-3">
+                <label for="categorieId">Catégorie *</label>
+                <select 
+                  id="categorieId" 
+                  class="form-control" 
+                  formControlName="categorieId" 
+                  required
+                  [class.is-invalid]="vehiculeForm.get('categorieId')?.invalid && vehiculeForm.get('categorieId')?.touched">
+                  <option value="">Sélectionnez une catégorie</option>
+                  <option *ngFor="let category of categories" [value]="category.id">{{ category.nom }}</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="vehiculeForm.get('categorieId')?.errors?.['required']">
+                  La catégorie est requise
+                </div>
+              </div>
+
+              <div class="form-group mb-3">
+                <label for="modeleId">Modèle *</label>
+                <div class="input-group">
+                  <select 
+                    id="modeleId" 
+                    class="form-control" 
+                    formControlName="modeleId" 
+                    required
+                    [class.is-invalid]="vehiculeForm.get('modeleId')?.invalid && vehiculeForm.get('modeleId')?.touched"
+                    [attr.disabled]="!vehiculeForm.get('marqueId')?.value ? true : null">
+                    <option value="">{{ !vehiculeForm.get('marqueId')?.value ? 'Sélectionnez d\'abord une marque' : 'Sélectionnez un modèle' }}</option>
+                    <ng-container *ngIf="filteredModels.length > 0; else noModels">
+                      <option *ngFor="let modele of filteredModels" [value]="modele.id">{{ modele.nom }}</option>
+                    </ng-container>
+                    <ng-template #noModels>
+                      <option *ngIf="vehiculeForm.get('marqueId')?.value" disabled>Aucun modèle disponible pour cette marque</option>
+                    </ng-template>
+                  </select>
+                  <button 
+                    *ngIf="vehiculeForm.get('marqueId')?.value && filteredModels.length === 0"
+                    type="button" 
+                    class="btn btn-outline-secondary" 
+                    title="Recharger les modèles"
+                    (click)="onMarqueChange()">
+                    <i class="bi bi-arrow-clockwise"></i>
+                  </button>
+                </div>
+                <div class="invalid-feedback" *ngIf="vehiculeForm.get('modeleId')?.errors?.['required'] && vehiculeForm.get('modeleId')?.touched">
+                  Le modèle est requis
+                </div>
+                <div class="form-text" *ngIf="!vehiculeForm.get('marqueId')?.value">
+                  <i class="bi bi-info-circle"></i> Veuillez d'abord sélectionner une marque
+                </div>
+                <div class="form-text text-warning" *ngIf="filteredModels.length === 0 && vehiculeForm.get('marqueId')?.value">
+                  <i class="bi bi-exclamation-triangle"></i> Aucun modèle disponible pour cette marque
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Année</label>
+                <input type="number" class="form-control" formControlName="annee" 
+                  [class.is-invalid]="vehiculeForm.get('annee')?.invalid && vehiculeForm.get('annee')?.touched">
+                <div class="invalid-feedback" *ngIf="vehiculeForm.get('annee')?.errors?.['required']">
+                  L'année est requise
+                </div>
+                <div class="invalid-feedback" *ngIf="vehiculeForm.get('annee')?.errors?.['min'] || vehiculeForm.get('annee')?.errors?.['max']">
+                  L'année doit être entre 1900 et {{ currentYear }}
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Prix (TND/jour)</label>
+                <input type="number" class="form-control" formControlName="tarifJournalier" 
+                  [class.is-invalid]="vehiculeForm.get('tarifJournalier')?.invalid && vehiculeForm.get('tarifJournalier')?.touched">
+                <div class="invalid-feedback" *ngIf="vehiculeForm.get('tarifJournalier')?.errors?.['required']">
+                  Le prix est requis
+                </div>
+                <div class="invalid-feedback" *ngIf="vehiculeForm.get('tarifJournalier')?.errors?.['min']">
+                  Le prix doit être positif
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="disponible">Disponible</label>
+                <input type="checkbox" id="disponible" formControlName="disponible" class="form-check-input">
+              </div>
+
+              <!-- Only show for super admin -->
+              <div *ngIf="isSuperAdmin" class="form-group mb-3">
+                <label for="agenceId">Agence *</label>
+                <select id="agenceId" class="form-control" formControlName="agenceId" required
+                  [class.is-invalid]="vehiculeForm.get('agenceId')?.invalid && vehiculeForm.get('agenceId')?.touched">
+                  <option value="">Sélectionnez une agence</option>
+                  <option *ngFor="let agency of agencies" [value]="agency.id">{{ agency.nom }}</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="vehiculeForm.get('agenceId')?.errors?.['required']">
+                  L'agence est requise
+                </div>
+              </div>
+              <!-- For agency admin, hide but auto-fill -->
+              <input *ngIf="isAdminAgence" type="hidden" formControlName="agenceId" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Technical Information -->
+        <div class="col-md-6">
+          <div class="card mb-4">
+            <div class="card-header bg-light">
+              <h5>Informations Techniques</h5>
+            </div>
+            <div class="card-body">
+              <div class="mb-3">
+                <label class="form-label">Carburant</label>
+                <select class="form-select" formControlName="carburant" [class.is-invalid]="vehiculeForm.get('carburant')?.invalid && vehiculeForm.get('carburant')?.touched">
+                  <option value="">Sélectionner un type de carburant</option>
+                  <option value="essence">Essence</option>
+                  <option value="diesel">Diesel</option>
+                  <option value="hybride">Hybride</option>
+                  <option value="electrique">Électrique</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="vehiculeForm.get('carburant')?.errors?.['required']">
+                  Le type de carburant est requis
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Transmission</label>
+                <select class="form-select" formControlName="transmission" [class.is-invalid]="vehiculeForm.get('transmission')?.invalid && vehiculeForm.get('transmission')?.touched">
+                  <option value="">Sélectionner un type de transmission</option>
+                  <option value="manuelle">Manuelle</option>
+                  <option value="automatique">Automatique</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="vehiculeForm.get('transmission')?.errors?.['required']">
+                  Le type de transmission est requis
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Nombre de Places</label>
+                <input type="number" class="form-control" formControlName="nombrePlaces" [class.is-invalid]="vehiculeForm.get('nombrePlaces')?.invalid && vehiculeForm.get('nombrePlaces')?.touched">
+                <div class="invalid-feedback" *ngIf="vehiculeForm.get('nombrePlaces')?.errors?.['required']">
+                  Le nombre de places est requis
+                </div>
+                <div class="invalid-feedback" *ngIf="vehiculeForm.get('nombrePlaces')?.errors?.['min']">
+                  Le nombre de places doit être au moins 1
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Nombre de Portes</label>
+                <input type="number" class="form-control" formControlName="nombrePortes" [class.is-invalid]="vehiculeForm.get('nombrePortes')?.invalid && vehiculeForm.get('nombrePortes')?.touched">
+                <div class="invalid-feedback" *ngIf="vehiculeForm.get('nombrePortes')?.errors?.['required']">
+                  Le nombre de portes est requis
+                </div>
+                <div class="invalid-feedback" *ngIf="vehiculeForm.get('nombrePortes')?.errors?.['min']">
+                  Le nombre de portes doit être au moins 2
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Couleur *</label>
+                <select class="form-select" formControlName="couleur" 
+                  [class.is-invalid]="vehiculeForm.get('couleur')?.invalid && vehiculeForm.get('couleur')?.touched">
+                  <option value="">Sélectionner une couleur</option>
+                  <option *ngFor="let color of couleurs" [value]="color">{{ color }}</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="vehiculeForm.get('couleur')?.errors?.['required']">
+                  La couleur est requise
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Equipment -->
+        <div class="col-md-6">
+          <div class="card mb-4">
+            <div class="card-header bg-light">
+              <h5>Équipements</h5>
+            </div>
+            <div class="card-body">
+              <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" formControlName="climatisation" id="climatisation">
+                <label class="form-check-label" for="climatisation">
+                  Climatisation
+                </label>
+              </div>
+
+              <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" formControlName="gps" id="gps">
+                <label class="form-check-label" for="gps">
+                  GPS
+                </label>
+              </div>
+
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" formControlName="bluetooth" id="bluetooth">
+                <label class="form-check-label" for="bluetooth">
+                  Bluetooth
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Description and Image -->
+        <div class="col-md-6">
+          <div class="card mb-4">
+            <div class="card-header bg-light">
+              <h5>Description et Image</h5>
+            </div>
+            <div class="card-body">
+              <div class="mb-3">
+                <label class="form-label">Description</label>
+                <textarea class="form-control" formControlName="description" rows="3"></textarea>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Image</label>
+                <input type="file" class="form-control" accept="image/*" (change)="onImageSelected($event)">
+                <div *ngIf="selectedImagePreview" class="mt-2">
+                  <img [src]="selectedImagePreview" alt="Aperçu de l'image" class="img-thumbnail" style="max-width: 200px; max-height: 150px;">
+                  <button type="button" class="btn btn-sm btn-outline-danger mt-2" (click)="clearSelectedImage()">
+                    <i class="bi bi-x-circle"></i> Supprimer l'image
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Promotion Section -->
+      <div class="promotion-section mt-4">
+        
+        <div *ngIf="!vehicule?.id" class="alert alert-info">
+          Vous devez d'abord enregistrer le véhicule avant d'ajouter une promotion.
+        </div>
+        <div *ngIf="vehicule?.id">
+          <div *ngIf="currentPromotion" class="current-promotion alert alert-info">
+            <p>Promotion actuelle: {{currentPromotion.reduction}}%</p>
+            <p>Du {{currentPromotion.dateDebut | date:'dd/MM/yyyy'}} au {{currentPromotion.dateFin | date:'dd/MM/yyyy'}} </p>
+            <button class="btn btn-danger btn-sm" (click)="removePromotion()">Supprimer la promotion</button>
+          </div>
+          <button class="btn btn-primary" (click)="togglePromotionForm()">
+            {{showPromotionForm ? 'Masquer le formulaire' : 'Ajouter une promotion'}}
+          </button>
+          <form *ngIf="showPromotionForm" [formGroup]="promotionForm" (ngSubmit)="onSubmitPromotion()" class="mt-3">
+            <div class="form-group">
+              <label for="reduction">Réduction (%)</label>
+              <input type="number" id="reduction" formControlName="reduction" class="form-control" min="0" max="100">
+              <div *ngIf="promotionForm.get('reduction')?.errors?.['required'] && promotionForm.get('reduction')?.touched" class="text-danger">
+                La réduction est requise
+              </div>
+              <div *ngIf="promotionForm.get('reduction')?.errors?.['min'] || promotionForm.get('reduction')?.errors?.['max']" class="text-danger">
+                La réduction doit être entre 0 et 100%
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="dateDebut">Date de début</label>
+              <input type="date" id="dateDebut" formControlName="dateDebut" class="form-control">
+              <div *ngIf="promotionForm.get('dateDebut')?.errors?.['required'] && promotionForm.get('dateDebut')?.touched" class="text-danger">
+                La date de début est requise
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="dateFin">Date de fin</label>
+              <input type="date" id="dateFin" formControlName="dateFin" class="form-control">
+              <div *ngIf="promotionForm.get('dateFin')?.errors?.['required'] && promotionForm.get('dateFin')?.touched" class="text-danger">
+                La date de fin est requise
+              </div>
+            </div>
+            <button type="submit" class="btn btn-success" [disabled]="!promotionForm.valid">
+              {{currentPromotion ? 'Mettre à jour la promotion' : 'Ajouter la promotion'}}
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Form Actions -->
+      <div class="card-footer bg-light d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-secondary" (click)="onCancel()">
+          <i class="bi bi-x-circle me-1"></i>
+          Annuler
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="loading || vehiculeForm.invalid">
+          <i class="bi bi-save me-1"></i>
+          {{ isEditMode ? 'Mettre à jour' : 'Ajouter' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

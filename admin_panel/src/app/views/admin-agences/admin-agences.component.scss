@@ -1,0 +1,38 @@
+/* Admin Agences Component Styles */
+
+.empty-state {
+    padding: 2rem;
+
+    i {
+        font-size: 4rem;
+        color: #ccc;
+        margin-bottom: 1rem;
+        display: block;
+    }
+}
+
+.table {
+    th {
+        font-weight: 600;
+    }
+
+    .btn-group {
+        .btn {
+            margin-right: 0.25rem;
+
+            &:last-child {
+                margin-right: 0;
+            }
+        }
+    }
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    .card-title {
+        margin-bottom: 0;
+    }
+}

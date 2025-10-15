@@ -1,0 +1,331 @@
+.d-none {
+  display: none !important;
+}
+
+// Vibrant colors for vehicle component
+.table-container-full-width {
+  background-color: white;
+  border-radius: 12px;
+  box-shadow: 0 5px 20px rgba(78, 104, 194, 0.15);
+  border: none;
+  overflow: hidden;
+  margin-top: 20px;
+  padding: 25px !important;
+  width: 100%;
+  max-width: 100%; /* Ensure it takes full width */
+}
+
+.table-container {
+  width: 100%;
+  max-width: 100%;
+  padding: 0 2rem;
+}
+
+.table-responsive {
+  overflow-x: auto;
+}
+
+h2 {
+  color: #3f51b5;
+  font-weight: bold;
+  margin-bottom: 25px;
+  border-bottom: 2px solid #e9ecef;
+  padding-bottom: 15px;
+}
+
+// Table styling enhancements
+.table {
+  margin-top: 20px;
+  width: 100%;
+  table-layout: fixed; /* Use fixed table layout for precise column control */
+
+  thead {
+    background-color: #e0e0ff;
+    font-weight: bold;
+
+    th {
+      color: #212529; /* Darker color for visibility */
+      padding: 0.5rem;
+      font-size: 0.9rem;
+      border: none;
+      white-space: nowrap;
+      text-align: left;
+
+      &.sticky:nth-child(1) { /* Image column */
+        width: 100px; /* Slightly reduced */
+      }
+      &.sticky:nth-child(2) { /* Matricule column */
+        width: 110px; /* Slightly reduced */
+      }
+      &.sticky:last-child { /* Actions column */
+        width: 120px; /* Further reduced */
+      }
+    }
+  }
+
+  tbody tr {
+    transition: all 0.3s ease;
+
+    &:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      z-index: 10;
+      position: relative;
+    }
+
+    td {
+      vertical-align: middle;
+      padding: 0.5rem;
+      font-size: 0.9rem;
+
+      &.sticky:nth-child(1) { /* Image column */
+        width: 100px;
+      }
+      &.sticky:nth-child(2) { /* Matricule column */
+        width: 110px;
+      }
+      &.sticky:last-child { /* Actions column */
+        width: 120px;
+      }
+    }
+  }
+}
+
+/* Sticky columns */
+th.sticky, td.sticky {
+  position: sticky;
+  background: white;
+  z-index: 3; /* Ensure sticky content is above other table content */
+}
+th.sticky:nth-child(1), td.sticky:nth-child(1) { /* Image column */
+  left: 0;
+}
+th.sticky:nth-child(2), td.sticky:nth-child(2) { /* Matricule column */
+  left: 100px; /* Updated from 110px */
+}
+th.sticky:last-child, td.sticky:last-child { /* Actions column - adjust based on your layout if needed */
+  right: 0;
+  left: auto; /* Override left:0 for right sticky */
+  z-index: 4; /* Actions column should be on top */
+}
+
+// Vehicle image styling
+.img-thumbnail {
+  border-radius: 8px;
+  transition: transform 0.3s ease;
+
+  &:hover {
+    transform: scale(1.8);
+    z-index: 999;
+    position: relative;
+  }
+}
+
+.vehicle-image img {
+  width: 100px;
+  height: 75px;
+  object-fit: cover;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.color-dot {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid #ccc;
+  vertical-align: middle;
+  margin-right: 5px;
+}
+
+.price-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.original-price {
+  text-decoration: line-through;
+  color: #b71c1c;
+  font-size: 0.85rem;
+}
+
+.promotion-price {
+  font-weight: bold;
+  color: #388e3c;
+  font-size: 1rem;
+}
+
+.promotion-percentage {
+  background-color: #f0ad4e; /* Orange for discount */
+  color: white;
+  padding: 0.2em 0.5em;
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+  margin-top: 0.2rem;
+}
+
+// Success message styling
+.alert-success {
+  background-color: #e0f4ed;
+  border-color: #bae9d9;
+  color: #1cc88a;
+  border-radius: 8px;
+  padding: 12px 20px;
+  margin-bottom: 20px;
+  font-weight: 500;
+}
+
+// Error message styling
+.alert-danger {
+  background-color: #fce8e7;
+  border-color: #f9bcb6;
+  color: #e74a3b;
+  border-radius: 8px;
+  padding: 12px 20px;
+  margin-bottom: 20px;
+  font-weight: 500;
+}
+
+// Buttons with more vibrant colors
+.btn-primary {
+  background: linear-gradient(135deg, #4e68c2 0%, #3f51b5 100%);
+  border: none;
+  box-shadow: 0 4px 10px rgba(63, 81, 181, 0.3);
+  padding: 8px 20px;
+  border-radius: 6px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(63, 81, 181, 0.4);
+    background: linear-gradient(135deg, #3f51b5 0%, #324191 100%);
+  }
+}
+
+// Action buttons styling
+.action-btn {
+  padding: 0.3rem 0.5rem;
+  font-size: 0.8rem;
+  border-radius: 4px;
+  margin: 2px; /* Add some margin for better spacing */
+}
+
+.btn-sm {
+  padding: 5px 12px;
+  font-size: 0.85rem;
+  border-radius: 4px;
+}
+
+.btn-warning {
+  background: linear-gradient(135deg, #ffc107 0%, #f0ad4e 100%);
+  border: none;
+  color: #212529;
+  box-shadow: 0 4px 10px rgba(255, 193, 7, 0.3);
+
+  &:hover {
+    background: linear-gradient(135deg, #e0a800 0%, #d39e00 100%);
+    box-shadow: 0 4px 10px rgba(255, 193, 7, 0.4);
+  }
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, #e74a3b 0%, #c9342c 100%);
+  border: none;
+  box-shadow: 0 4px 10px rgba(231, 74, 59, 0.3);
+
+  &:hover {
+    background: linear-gradient(135deg, #c9342c 0%, #a32924 100%);
+    box-shadow: 0 4px 10px rgba(231, 74, 59, 0.4);
+  }
+}
+
+// Loading spinner styling
+.spinner-border {
+  width: 3rem;
+  height: 3rem;
+  border-width: 0.25rem;
+  color: #4e68c2;
+}
+
+// Toast notification styling
+.toast-container {
+  z-index: 9999;
+}
+
+.toast {
+  min-width: 300px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+  border: none;
+  border-radius: 8px;
+  overflow: hidden;
+
+  .toast-header {
+    padding: 10px 15px;
+
+    &.bg-success {
+      background: linear-gradient(135deg, #1cc88a 0%, #13a673 100%) !important;
+    }
+
+    .btn-close {
+      filter: brightness(0) invert(1);
+      opacity: 0.8;
+    }
+  }
+
+  .toast-body {
+    padding: 15px;
+    font-size: 0.95rem;
+  }
+}
+.vehicle-row {
+  cursor: pointer;
+}
+
+.vehicle-row:hover {
+  background-color: rgba(0, 0, 0, 0.05) !important;
+}
+
+.promotion-badge {
+  background: linear-gradient(90deg, #43e97b 0%, #38f9d7 100%);
+  color: #222;
+  font-weight: bold;
+  font-size: 1rem;
+  border-radius: 1rem;
+  padding: 0.5em 1em;
+  box-shadow: 0 2px 8px rgba(67, 233, 123, 0.15);
+  letter-spacing: 1px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
+.promo-image-badge {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  z-index: 10;
+  padding: 0.3em 0.6em;
+  font-size: 0.75rem;
+}
+
+.slide-modal {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 60%; /* Adjust as needed */
+  height: 100%;
+  background-color: white;
+  box-shadow: -5px 0 15px rgba(0, 0, 0, 0.2);
+  z-index: 1050; /* Above regular modals */
+  overflow-y: auto;
+  padding: 20px;
+}
+
+@media (max-width: 768px) {
+  .slide-modal {
+    width: 100%;
+  }
+}

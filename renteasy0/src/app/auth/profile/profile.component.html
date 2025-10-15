@@ -1,0 +1,184 @@
+<div class="container mt-4">
+  <div *ngIf="error" class="alert alert-danger d-flex justify-content-between align-items-center">
+    <div>{{ error }}</div>
+    <button class="btn btn-outline-danger" routerLink="/login">Se reconnecter</button>
+  </div>
+
+  <!-- Informations du profil -->
+  <div class="card">
+    <div class="card-header">
+      <h3>Mon Profil</h3>
+    </div>
+    <div class="card-body">
+      <!-- Mode affichage -->
+      <div *ngIf="!isEditing" class="profile-info">
+        <div class="row mb-3">
+          <div class="col-md-3">
+            <strong>Nom:</strong>
+          </div>
+          <div class="col-md-9">
+            {{ user?.nom }}
+          </div>
+        </div>
+        <div class="row mb-3">
+          <div class="col-md-3">
+            <strong>Prénom:</strong>
+          </div>
+          <div class="col-md-9">
+            {{ user?.prenom }}
+          </div>
+        </div>
+        <div class="row mb-3">
+          <div class="col-md-3">
+            <strong>Email:</strong>
+          </div>
+          <div class="col-md-9">
+            {{ user?.email }}
+          </div>
+        </div>
+        <div class="row mb-3">
+          <div class="col-md-3">
+            <strong>Téléphone:</strong>
+          </div>
+          <div class="col-md-9">
+            {{ user?.telephone }}
+          </div>
+        </div>
+        
+        <div class="mt-4">
+          <button class="btn btn-primary me-2" (click)="startEditing()">
+            <i class="fas fa-edit"></i> Modifier
+          </button>
+          <button class="btn btn-outline-danger me-2" (click)="confirmDeleteProfile()">
+            <i class="fas fa-user-times"></i> Supprimer mon profil
+          </button>
+          <div *ngIf="deleteMessage" class="alert mt-3" [ngClass]="{'alert-success': deleteSuccess, 'alert-danger': !deleteSuccess}">
+            {{ deleteMessage }}
+          </div>
+          <button class="btn btn-outline-secondary" (click)="openChangePasswordModal()">
+            <i class="fas fa-key"></i> Changer mon mot de passe
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode édition -->
+      <form *ngIf="isEditing" (ngSubmit)="saveProfile()" #profileForm="ngForm">
+        <div class="mb-3">
+          <label for="nom" class="form-label">Nom</label>
+          <input type="text" class="form-control" id="nom" name="nom" 
+                 [(ngModel)]="editUser.nom" required>
+        </div>
+        <div class="mb-3">
+          <label for="prenom" class="form-label">Prénom</label>
+          <input type="text" class="form-control" id="prenom" name="prenom" 
+                 [(ngModel)]="editUser.prenom" required>
+        </div>
+        <div class="mb-3">
+          <label for="email" class="form-label">Email</label>
+          <input type="email" class="form-control" id="email" name="email" 
+                 [(ngModel)]="editUser.email" required email>
+        </div>
+        <div class="mb-3">
+          <label for="telephone" class="form-label">Téléphone</label>
+          <input type="tel" class="form-control" id="telephone" name="telephone" 
+                 [(ngModel)]="editUser.telephone" required>
+        </div>
+        
+        <div class="mt-4">
+          <button type="submit" class="btn btn-primary me-2" [disabled]="!profileForm.form.valid || loading">
+            <i class="fas fa-save"></i> Enregistrer
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="cancelEditing()">
+            <i class="fas fa-times"></i> Annuler
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Liste des réservations -->
+  <div class="card mt-4">
+    <div class="card-header">
+      <h3>Mes Réservations</h3>
+    </div>
+    <div class="card-body">
+      <div *ngIf="loading" class="text-center">
+        <div class="spinner-border" role="status">
+          <span class="visually-hidden">Chargement...</span>
+        </div>
+      </div>
+
+      <div *ngIf="!loading && reservations.length === 0" class="alert alert-info">
+        Vous n'avez pas encore de réservations.
+      </div>
+
+      <div *ngIf="!loading && reservations.length > 0" class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Véhicule</th>
+              <th>Dates</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let r of reservations">
+              <td>
+                {{ getVehicleName(r.vehicule) }}
+              </td>
+              <td>{{ r.dateDebut | date:'dd/MM/yyyy' }} - {{ r.dateFin | date:'dd/MM/yyyy' }}</td>
+              <td>
+                <span class="badge" [ngClass]="getReservationStatusClass(r.statut)">
+                  <i class="fas" [ngClass]="getReservationStatusIcon(r.statut)"></i>
+                  {{ r.statut }}
+                </span>
+              </td>
+              <td>
+                <a [routerLink]="['/reservations', r.id]" class="btn btn-sm btn-info">
+                  <i class="fas fa-eye"></i> Détails
+                </a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal pour le changement de mot de passe -->
+<div class="modal" [class.show]="showPasswordModal" [style.display]="showPasswordModal ? 'block' : 'none'">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Changer mon mot de passe</h5>
+        <button type="button" class="btn-close" (click)="closePasswordModal()"></button>
+      </div>
+      <div class="modal-body">
+        <div *ngIf="passwordMessage" class="alert mb-3" [ngClass]="{'alert-success': passwordSuccess, 'alert-danger': !passwordSuccess}">
+          {{ passwordMessage }}
+        </div>
+        <form (ngSubmit)="changePassword()">
+          <div class="mb-3">
+            <label for="current-password" class="form-label">Mot de passe actuel</label>
+            <input type="password" class="form-control" id="current-password" [(ngModel)]="currentPassword" name="currentPassword" required>
+          </div>
+          <div class="mb-3">
+            <label for="new-password" class="form-label">Nouveau mot de passe</label>
+            <input type="password" class="form-control" id="new-password" [(ngModel)]="newPassword" name="newPassword" required>
+          </div>
+          <div class="d-flex justify-content-end">
+            <button type="button" class="btn btn-secondary me-2" (click)="closePasswordModal()">Annuler</button>
+            <button type="submit" class="btn btn-primary" [disabled]="loading">
+              <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
+              Changer mon mot de passe
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Fond sombre du modal -->
+<div class="modal-backdrop fade show" *ngIf="showPasswordModal"></div>

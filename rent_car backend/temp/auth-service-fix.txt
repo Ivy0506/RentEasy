@@ -1,0 +1,44 @@
+// Dans le fichier src/auth/auth.service.ts, ajoute ces fonctions utilitaires avant la classe AuthService
+// (vers la ligne 15, juste avant @Injectable())
+
+// Fonction utilitaire pour comparer les rôles en toute sécurité
+function hasRole(roleToCheck: any, expectedRole: Role): boolean {
+  return roleToCheck === expectedRole || roleToCheck === expectedRole.toString();
+}
+
+function isAdminRole(roleToCheck: any): boolean {
+  return hasRole(roleToCheck, Role.SUPER_ADMIN) || hasRole(roleToCheck, Role.ADMIN_AGENCE);
+}
+
+// Ensuite, modifie les endroits suivants dans ta classe AuthService:
+
+// 1. Remplace cette ligne:
+isEmailConfirmed: role === 'super_admin' || role === 'admin_agence',
+
+// par:
+isEmailConfirmed: isAdminRole(role),
+
+
+// 2. Remplace cette ligne:
+console.log('isEmailConfirmed défini à:', role === 'super_admin' || role === 'admin_agence');
+
+// par:
+console.log('isEmailConfirmed défini à:', isAdminRole(role));
+
+
+// 3. Pour toutes les autres vérifications de rôle, remplace:
+if (role === 'client') { ... }
+
+// par:
+if (hasRole(role, Role.CLIENT)) { ... }
+
+
+// 4. Dans la méthode login, remplace:
+if (!user.isEmailConfirmed && user.role === 'client') {
+
+// par:
+if (!user.isEmailConfirmed && hasRole(user.role, Role.CLIENT)) {
+
+
+// Ces modifications garantiront que le TypeScript n'aura plus de problèmes
+// de comparaison de types quand il vérifie des rôles. 

@@ -1,0 +1,363 @@
+:host {
+  display: block;
+}
+
+::ng-deep .new-message-dialog {
+  .mat-mdc-dialog-container {
+    padding: 0;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .mdc-dialog__surface {
+    border-radius: 16px !important;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  }
+
+  .mdc-dialog__container {
+    height: 100%;
+  }
+
+  .mat-mdc-dialog-content {
+    padding: 24px !important;
+    max-height: 60vh;
+  }
+}
+
+.dialog-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: #ffffff;
+
+  h2[mat-dialog-title] {
+    background-color: #f8f9fa;
+    color: #2c3e50;
+    padding: 24px 32px;
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    border-bottom: 1px solid #e9ecef;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    button {
+      margin: -12px -12px -12px 0;
+      transition: background-color 0.2s;
+
+      &:hover {
+        background-color: rgba(0, 0, 0, 0.04);
+      }
+
+      mat-icon {
+        font-size: 20px;
+        height: 20px;
+        width: 20px;
+        color: #6c757d;
+      }
+    }
+  }
+
+  .mat-dialog-content {
+    padding: 32px;
+    max-height: calc(90vh - 180px);
+    overflow-y: auto;
+    margin: 0;
+
+    &::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 4px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: #c1c1c1;
+      border-radius: 4px;
+
+      &:hover {
+        background: #a8a8a8;
+      }
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      max-width: 100%;
+    }
+  }
+
+  .mat-mdc-form-field {
+    width: 100%;
+
+    &.mat-mdc-form-field-appearance-outline {
+      .mat-mdc-form-field-wrapper {
+        margin: 0;
+      }
+
+      .mat-mdc-form-field-outline {
+        background-color: #ffffff;
+      }
+
+      .mdc-text-field--outlined {
+        --mdc-outlined-text-field-container-shape: 8px;
+      }
+    }
+  }
+
+  textarea.mat-mdc-input-element {
+    min-height: 180px;
+    resize: vertical;
+    line-height: 1.5;
+    padding: 12px;
+  }
+
+  input.mat-mdc-input-element {
+    height: 24px;
+    line-height: 24px;
+  }
+
+  .mat-mdc-select {
+    font-size: 1rem;
+  }
+
+  .mat-dialog-actions {
+    padding: 24px 32px;
+    margin: 0;
+    border-top: 1px solid #e9ecef;
+    background-color: #f8f9fa;
+    display: flex;
+    justify-content: flex-end;
+    gap: 16px;
+
+    button {
+      min-width: 120px;
+      height: 44px;
+      font-size: 1rem;
+      font-weight: 500;
+      
+      &.mdc-button {
+        color: #6c757d;
+        padding: 0 24px;
+        
+        &:hover {
+          background-color: #e9ecef;
+        }
+
+        &:disabled {
+          color: rgba(108, 117, 125, 0.6);
+        }
+      }
+
+      &.mat-mdc-raised-button.mat-primary {
+        background-color: #4a90e2;
+        padding: 0 32px;
+        
+        &:hover {
+          background-color: #357abd;
+        }
+
+        &:disabled {
+          background-color: #a8c6e5;
+          color: rgba(255, 255, 255, 0.8);
+        }
+      }
+    }
+  }
+
+  .mat-progress-spinner {
+    display: inline-block;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  // Form field states
+  .mat-mdc-form-field-error {
+    font-size: 0.85rem;
+    margin-top: 4px;
+  }
+
+  .mat-mdc-form-field-subscript-wrapper {
+    padding: 0 16px;
+  }
+}
+
+// Animation
+@keyframes slideIn {
+  from {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.dialog-container {
+  animation: slideIn 0.3s ease-out;
+}
+
+.mat-dialog-container {
+  padding: 0;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  background-color: #ffffff;
+  max-width: 600px;
+  width: 100%;
+}
+
+.mat-dialog-title {
+  background-color: #f8f9fa;
+  color: #2c3e50;
+  padding: 20px 24px;
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  border-bottom: 1px solid #e9ecef;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mat-dialog-content {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-height: 60vh;
+  overflow-y: auto;
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+}
+
+.mat-form-field {
+  width: 100%;
+
+  &.mat-focused {
+    .mat-form-field-outline {
+      color: #4a90e2;
+    }
+  }
+
+  .mat-form-field-wrapper {
+    margin: 0;
+    padding: 0;
+  }
+
+  .mat-form-field-flex {
+    background-color: #ffffff;
+    border-radius: 8px;
+    padding: 0.75em 0.75em 0;
+  }
+
+  .mat-form-field-outline {
+    color: #dee2e6;
+  }
+
+  .mat-form-field-label {
+    color: #6c757d;
+  }
+
+  textarea.mat-input-element {
+    padding: 8px;
+    min-height: 120px;
+    resize: vertical;
+  }
+
+  input.mat-input-element {
+    padding: 8px;
+  }
+
+  &.mat-form-field-invalid {
+    .mat-form-field-outline {
+      color: #dc3545;
+    }
+  }
+}
+
+.mat-select {
+  .mat-select-trigger {
+    height: 48px;
+    padding: 0 16px;
+  }
+
+  .mat-select-value {
+    color: #2c3e50;
+  }
+
+  .mat-select-arrow {
+    color: #6c757d;
+  }
+}
+
+.mat-dialog-actions {
+  padding: 16px 24px;
+  margin: 0;
+  border-top: 1px solid #e9ecef;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  background-color: #f8f9fa;
+
+  button {
+    min-width: 100px;
+    font-weight: 500;
+    
+    &[mat-button] {
+      color: #6c757d;
+      
+      &:hover {
+        background-color: #e9ecef;
+      }
+    }
+
+    &[mat-raised-button][color="primary"] {
+      background-color: #4a90e2;
+      color: white;
+      
+      &:hover {
+        background-color: #357abd;
+      }
+
+      &:disabled {
+        background-color: #a8c6e5;
+        color: rgba(255, 255, 255, 0.8);
+      }
+    }
+  }
+}
+
+// Responsive adjustments
+@media (max-width: 600px) {
+  .dialog-container {
+    h2[mat-dialog-title] {
+      padding: 20px 24px;
+      font-size: 1.25rem;
+    }
+
+    .mat-dialog-content {
+      padding: 24px;
+    }
+
+    .mat-dialog-actions {
+      padding: 16px 24px;
+      flex-direction: column;
+      gap: 12px;
+
+      button {
+        width: 100%;
+        margin: 0;
+      }
+    }
+  }
+} 

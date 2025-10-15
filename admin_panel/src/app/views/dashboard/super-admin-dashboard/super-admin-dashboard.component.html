@@ -1,0 +1,199 @@
+<div class="card mb-4">
+  <div class="card-header bg-primary text-white">
+    <h4>
+      <i class="bi bi-speedometer2 me-2"></i>Tableau de Bord Super Admin
+    </h4>
+  </div>
+  <div class="card-body">
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+      <div class="col-md-3">
+        <div class="card bg-primary text-white">
+          <div class="card-body">
+            <h5 class="card-title">Agences</h5>
+            <h2 class="card-text">{{ agences.length }}</h2>
+            <button class="btn btn-light btn-sm" (click)="navigateToAdminAgences()">
+              <i class="bi bi-people me-1"></i>Gérer
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card bg-success text-white">
+          <div class="card-body">
+            <h5 class="card-title">Véhicules</h5>
+            <h2 class="card-text">{{ getTotalVehicles() }}</h2>
+            <button class="btn btn-light btn-sm" (click)="navigateToVehicles()">
+              <i class="bi bi-car-front me-1"></i>Gérer
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card bg-info text-white">
+          <div class="card-body">
+            <h5 class="card-title">Réservations</h5>
+            <h2 class="card-text">{{ totalReservations }}</h2>
+            <button class="btn btn-light btn-sm" (click)="navigateToReservations()">
+              <i class="bi bi-calendar-check me-1"></i>Gérer
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card bg-warning text-white">
+          <div class="card-body">
+            <h5 class="card-title">Paiements</h5>
+            <h2 class="card-text">{{ totalPayments }}</h2>
+            <button class="btn btn-light btn-sm" (click)="navigateToPayments()">
+              <i class="bi bi-credit-card me-1"></i>Gérer
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mb-4 d-flex justify-content-between align-items-center">
+      <h5>Liste des Agences</h5>
+      <button class="btn btn-success" (click)="addNewAgence()">
+        <i class="bi bi-plus-circle me-2"></i>Ajouter une Nouvelle Agence
+      </button>
+    </div>
+
+    <!-- Loading spinner -->
+    <div *ngIf="loading" class="text-center my-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Chargement...</span>
+      </div>
+      <p class="mt-2">Chargement des données...</p>
+    </div>
+
+    <!-- Error message -->
+    <div *ngIf="error" class="alert alert-danger">
+      {{ error }}
+      <button class="btn btn-sm btn-outline-danger ms-2" (click)="loadDashboardData()">
+        <i class="bi bi-arrow-clockwise me-1"></i>Réessayer
+      </button>
+    </div>
+
+    <!-- Agencies table -->
+    <div class="table-responsive" *ngIf="!loading && agences.length > 0">
+      <table class="table table-striped table-hover">
+        <thead class="table-light">
+          <tr>
+            <th>Nom de l'Agence</th>
+            <th>Email Admin</th>
+            <th>Téléphone</th>
+            <th>Adresse</th>
+            <th>Statistiques</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let agence of agences">
+            <td>{{ agence.nom }}</td>
+            <td>{{ agence.email }}</td>
+            <td>{{ agence.telephone }}</td>
+            <td>{{ agence.adresse }}</td>
+            <td>
+              <div class="d-flex gap-2">
+                <span class="badge bg-primary">{{ agence.vehiculesCount || 0 }} Véhicules</span>
+                <span class="badge bg-success">{{ agence.clientsCount || 0 }} Clients</span>
+                <span class="badge bg-info">{{ agence.reservationsCount || 0 }} Réservations</span>
+              </div>
+            </td>
+            <td>
+              <div class="btn-group" role="group">
+                <button class="btn btn-sm btn-info" (click)="viewAsAgence(agence.id)" title="Voir en tant qu'Agence">
+                  <i class="bi bi-eye"></i>
+                </button>
+                <button class="btn btn-sm btn-danger" (click)="deleteAgence(agence.id)" title="Supprimer l'Agence">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Empty state -->
+    <div *ngIf="!loading && agences.length === 0" class="text-center my-5">
+      <i class="bi bi-building text-muted" style="font-size: 4rem;"></i>
+      <p class="mt-3">Aucune agence trouvée. Commencez par en ajouter une.</p>
+      <button class="btn btn-primary" (click)="addNewAgence()">
+        <i class="bi bi-plus-circle me-2"></i>Ajouter une Agence
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row">
+  <div class="col-md-4">
+    <div class="card mb-4">
+      <div class="card-header bg-primary text-white">
+        <h5>Actions Rapides</h5>
+      </div>
+      <div class="card-body">
+        <div class="d-grid gap-2">
+          <button class="btn btn-success" (click)="addNewAgence()">
+            <i class="bi bi-plus-circle me-2"></i>Ajouter une Agence
+          </button>
+          <button class="btn btn-info" (click)="navigateToVehicles()">
+            <i class="bi bi-car-front me-2"></i>Gérer les Véhicules
+          </button>
+          <button class="btn btn-warning" (click)="navigateToReservations()">
+            <i class="bi bi-calendar-check me-2"></i>Gérer les Réservations
+          </button>
+          <button class="btn btn-secondary" (click)="navigateToPayments()">
+            <i class="bi bi-credit-card me-2"></i>Gérer les Paiements
+          </button>
+          <button class="btn btn-dark" (click)="navigateToReviews()">
+            <i class="bi bi-star me-2"></i>Gérer les Avis
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <div class="card mb-4">
+      <div class="card-header bg-primary text-white">
+        <h5>Statistiques Globales</h5>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-6">
+            <div class="d-flex justify-content-between mb-3">
+              <div>Nombre Total d'Agences:</div>
+              <div><strong>{{ agences.length }}</strong></div>
+            </div>
+            <div class="d-flex justify-content-between mb-3">
+              <div>Nombre Total de Véhicules:</div>
+              <div><strong>{{ getTotalVehicles() }}</strong></div>
+            </div>
+            <div class="d-flex justify-content-between mb-3">
+              <div>Nombre Total de Clients:</div>
+              <div><strong>{{ getTotalClients() }}</strong></div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="d-flex justify-content-between mb-3">
+              <div>Nombre Total de Réservations:</div>
+              <div><strong>{{ totalReservations }}</strong></div>
+            </div>
+            <div class="d-flex justify-content-between mb-3">
+              <div>Nombre Total de Paiements:</div>
+              <div><strong>{{ totalPayments }}</strong></div>
+            </div>
+            <div class="d-flex justify-content-between">
+              <div>Nombre Total d'Avis:</div>
+              <div><strong>{{ totalReviews }}</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div> 

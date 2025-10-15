@@ -1,0 +1,47 @@
+<section class="promo-section">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center">
+      <h2 class="section-title">Offres Spéciales</h2>
+      <a routerLink="/promotions" class="view-all text-danger">
+        Voir toutes <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+
+    <!-- État de chargement -->
+    <div *ngIf="loading" class="text-center py-4">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Chargement...</span>
+      </div>
+    </div>
+
+    <!-- Message d'erreur -->
+    <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+
+    <!-- Si aucune promotion -->
+    <div *ngIf="!loading && promotions.length === 0" class="alert alert-info">
+      Aucune promotion disponible pour le moment.
+    </div>
+
+    <!-- Liste des promotions -->
+    <div class="row row-cols-1 row-cols-md-3 g-4" *ngIf="promotions.length > 0">
+      <div class="col" *ngFor="let promo of promotions">
+        <div class="promo-card">
+          <div class="promo-image">
+            <img [src]="promo.vehicule.imageUrl" [alt]="promo.vehicule.modele?.nom || 'Véhicule en promotion'">
+            <span class="discount-badge">-{{ promo.pourcentage }}%</span>
+          </div>
+          <div class="promo-details">
+            <h5>{{ promo.vehicule.marque?.nom || 'Marque' }} {{ promo.vehicule.modele?.nom || 'Modèle' }}</h5>
+            <div class="promo-price">
+              <span class="original">{{ promo.prixOriginal }}€</span>
+              <span class="discounted">{{ promo.prixReduit }}€</span>
+            </div>
+            <a [routerLink]="['/vehicules', promo.vehicule.id]" [queryParams]="{fromPromo: promo.id}" class="btn btn-outline-danger w-100">
+              Voir le véhicule
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section> 

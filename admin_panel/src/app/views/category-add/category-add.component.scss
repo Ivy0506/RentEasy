@@ -1,0 +1,81 @@
+// Style the container
+.container {
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 1.5rem;
+    background-color: #fff;
+    border-radius: 0.5rem;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+// Form heading
+h2 {
+    color: #3c4b64;
+    margin-bottom: 1.5rem;
+    font-weight: 600;
+    border-bottom: 2px solid #ebedef;
+    padding-bottom: 0.75rem;
+}
+
+// Form controls
+.form-control {
+    border-radius: 0.25rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #d8dbe0;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+
+    &:focus {
+        border-color: #2eb85c;
+        box-shadow: 0 0 0 0.25rem rgba(46, 184, 92, 0.25);
+    }
+}
+
+// Labels
+label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    color: #3c4b64;
+}
+
+// Buttons
+.btn {
+    padding: 0.5rem 1rem;
+    font-weight: 500;
+    border-radius: 0.25rem;
+
+    &.btn-success {
+        background-color: #2eb85c;
+        border-color: #2eb85c;
+
+        &:hover {
+            background-color: #2a9d51;
+            border-color: #27964d;
+        }
+    }
+
+    &.btn-secondary {
+        background-color: #ced2d8;
+        border-color: #ced2d8;
+        color: #3c4b64;
+
+        &:hover {
+            background-color: #b9bdc4;
+            border-color: #b9bdc4;
+        }
+    }
+}
+
+// Input requirements
+.form-text {
+    color: #768192;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}
+
+// Error messages
+.invalid-feedback {
+    display: block;
+    color: #e55353;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}

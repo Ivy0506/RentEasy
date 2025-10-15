@@ -1,0 +1,106 @@
+<div class="container mt-4">
+  <button class="btn btn-outline-secondary mb-3" (click)="goBack()">
+    <i class="bi bi-arrow-left"></i> Retour aux promotions
+  </button>
+
+  <!-- Message d'erreur -->
+  <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+
+  <!-- État de chargement -->
+  <div *ngIf="loading" class="text-center my-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+  </div>
+
+  <!-- Détail de la promotion -->
+  <ng-container *ngIf="!loading && promotion">
+    <div class="promo-banner">
+      <div>
+        <h5 class="mb-0">Offre Spéciale</h5>
+        <small>Valable jusqu'au {{ promotion.updatedAt | date:'dd/MM/yyyy' }}</small>
+      </div>
+      <h3 class="mb-0">-{{ promotion.pourcentage }}%</h3>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6">
+        <img [src]="promotion.vehicule.imageUrl" class="vehicle-image" [alt]="promotion.vehicule.modele?.nom || 'Véhicule en promotion'">
+      </div>
+      <div class="col-md-6">
+        <h2>{{ promotion.vehicule.marque?.nom || 'Marque' }} {{ promotion.vehicule.modele?.nom || 'Modèle' }}</h2>
+        <p>
+          <span class="badge bg-secondary">{{ promotion.vehicule.categorie?.nom || 'Catégorie' }}</span>
+          <span *ngIf="promotion.vehicule.disponible" class="badge bg-success ms-2">Disponible</span>
+          <span *ngIf="!promotion.vehicule.disponible" class="badge bg-danger ms-2">Indisponible</span>
+        </p>
+
+        <div class="price-container">
+          <span class="original-price">{{ promotion.prixOriginal }}€/jour</span>
+          <span class="promo-price">{{ promotion.prixReduit }}€/jour</span>
+        </div>
+
+        <div class="detail-section">
+          <h3>Caractéristiques</h3>
+          <div class="feature-list">
+            <div class="feature-item">
+              <div class="feature-icon">
+                <i class="bi bi-calendar"></i>
+              </div>
+              <div>
+                <small>Année</small>
+                <p class="mb-0">{{ promotion.vehicule.annee }}</p>
+              </div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon">
+                <i class="bi bi-fuel-pump"></i>
+              </div>
+              <div>
+                <small>Carburant</small>
+                <p class="mb-0">{{ promotion.vehicule.carburant }}</p>
+              </div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon">
+                <i class="bi bi-gear"></i>
+              </div>
+              <div>
+                <small>Transmission</small>
+                <p class="mb-0">{{ promotion.vehicule.transmission }}</p>
+              </div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon">
+                <i class="bi bi-speedometer2"></i>
+              </div>
+              <div>
+                <small>Kilométrage</small>
+                <p class="mb-0">{{ promotion.vehicule.kilometrage }} km</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="agency-info">
+          <h4>{{ promotion.vehicule.agence.nom }}</h4>
+          <p class="mb-1">
+            <i class="bi bi-geo-alt"></i> {{ promotion.vehicule.agence.ville }}, {{ promotion.vehicule.agence.pays }}
+          </p>
+          <p class="mb-0">
+            <i class="bi bi-envelope"></i> {{ promotion.vehicule.agence.email }}
+          </p>
+        </div>
+
+        <div class="mt-4">
+          <a [routerLink]="['/vehicules', promotion.vehicule.id]" class="btn btn-primary me-2">
+            Voir le véhicule
+          </a>
+          <a [routerLink]="['/vehicules', promotion.vehicule.id]" [queryParams]="{reserve: true}" class="btn btn-success">
+            Réserver maintenant
+          </a>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div> 

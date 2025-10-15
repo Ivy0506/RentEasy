@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="800px" height="600px" viewBox="0 0 800 600" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>Default Car</title>
+    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <rect fill="#F8F9FA" x="0" y="0" width="800" height="600"/>
+        <g transform="translate(100, 150)">
+            <!-- Car body -->
+            <path d="M100,200 L500,200 C550,200 580,180 600,150 L600,250 L100,250 Z" fill="#E9ECEF"/>
+            <path d="M150,150 L550,150 C580,150 590,170 600,200 L100,200 C110,170 120,150 150,150 Z" fill="#DEE2E6"/>
+            <!-- Windows -->
+            <path d="M200,160 L500,160 C520,160 530,170 540,190 L160,190 C170,170 180,160 200,160 Z" fill="#ADB5BD"/>
+            <!-- Wheels -->
+            <circle cx="200" cy="250" r="40" fill="#495057"/>
+            <circle cx="500" cy="250" r="40" fill="#495057"/>
+            <circle cx="200" cy="250" r="20" fill="#343A40"/>
+            <circle cx="500" cy="250" r="20" fill="#343A40"/>
+        </g>
+        <text x="400" y="500" text-anchor="middle" font-family="Arial" font-size="24" fill="#6C757D">Image non disponible</text>
+    </g>
+</svg> 

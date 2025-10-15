@@ -1,0 +1,86 @@
+<div class="container mt-4">
+  <h1 class="mb-4">Nos Véhicules Par Catégorie</h1>
+  
+  <!-- Message d'erreur -->
+  <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+  
+  <!-- État de chargement -->
+  <div *ngIf="loading" class="loading-container">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+  </div>
+  
+  <!-- Si aucune catégorie trouvée -->
+  <div *ngIf="!loading && categories.length === 0" class="alert alert-info">
+    Aucune catégorie de véhicule disponible pour le moment.
+  </div>
+  
+  <!-- Affichage des véhicules par catégorie -->
+  <div *ngFor="let category of categories" class="category-section">
+    <h2 class="category-title">{{ category.nom }}</h2>
+    <p class="category-description">{{ category.description }}</p>
+    
+    <!-- Si pas de véhicule dans cette catégorie -->
+    <div *ngIf="!hasVehicles(category.id)" class="empty-message">
+      Aucun véhicule disponible dans cette catégorie pour le moment.
+    </div>
+    
+    <!-- Grille de véhicules de cette catégorie -->
+    <div *ngIf="vehiculesByCategory[category.id] && vehiculesByCategory[category.id].length > 0" class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+      <div *ngFor="let vehicule of vehiculesByCategory[category.id]" class="col">
+        <div class="vehicle-card">
+          <!-- Étiquette promotion si applicable -->
+          <div *ngIf="vehicule.hasPromotion" class="position-absolute top-0 end-0 m-2 p-2 badge bg-danger">
+            -{{ vehicule.pourcentageReduction }}%
+          </div>
+          
+          <!-- Image du véhicule -->
+          <img [src]="vehicule.imageUrl" [alt]="getMarqueName(vehicule) + ' ' + getModeleName(vehicule)" class="vehicle-img w-100">
+          
+          <div class="vehicle-info">
+            <!-- Titre et favori -->
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <h5 class="mb-0">{{ getMarqueName(vehicule) }} {{ getModeleName(vehicule) }}</h5>
+              <button class="btn btn-link p-0" (click)="toggleFavori(vehicule.id)">
+                <i class="bi" [class.bi-heart-fill]="isFavori(vehicule.id)" [class.bi-heart]="!isFavori(vehicule.id)"></i>
+              </button>
+            </div>
+            
+            <!-- Spécifications techniques -->
+            <ul class="specs-list mb-3">
+              <li><i class="bi bi-calendar"></i> {{ vehicule.annee }}</li>
+              <li><i class="bi bi-fuel-pump"></i> {{ vehicule.carburant }}</li>
+              <li><i class="bi bi-gear"></i> {{ vehicule.transmission }}</li>
+            </ul>
+            
+            <!-- Disponibilité et prix -->
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <span *ngIf="vehicule.disponible" class="badge bg-success">Disponible</span>
+                <span *ngIf="!vehicule.disponible" class="badge bg-danger">Indisponible</span>
+              </div>
+              <div *ngIf="vehicule.hasPromotion" class="d-flex flex-column align-items-end">
+                <span class="text-muted text-decoration-line-through small">{{ vehicule.prixOriginal }} DT/jour</span>
+                <span class="vehicle-price text-danger">{{ vehicule.prixPromo }} DT/jour</span>
+              </div>
+              <span *ngIf="!vehicule.hasPromotion" class="vehicle-price">{{ vehicule.tarifJournalier }} DT/jour</span>
+            </div>
+            
+            <!-- Bouton de détail -->
+            <a [routerLink]="['/vehicules', vehicule.id]" class="btn btn-outline-primary w-100 btn-more">
+              Voir détail
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Bouton pour voir tous les véhicules de cette catégorie -->
+    <div *ngIf="hasVehicles(category.id)" class="text-center mt-4">
+      <a [routerLink]="['/vehicules/by-category']" [queryParams]="{categoryId: category.id}" class="btn btn-outline-secondary">
+        Voir tous les véhicules {{ category.nom }} <i class="bi bi-arrow-right ms-2"></i>
+      </a>
+    </div>
+  </div>
+</div> 

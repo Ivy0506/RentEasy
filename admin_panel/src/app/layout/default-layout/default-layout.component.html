@@ -1,0 +1,55 @@
+<!--sidebar-->
+<c-sidebar
+  #sidebar1
+  class="d-print-none sidebar sidebar-fixed"
+  id="sidebar1"
+  [visible]="sidebarVisible"
+  [unfoldable]="sidebarUnfoldable"
+>
+  <c-sidebar-header class="sidebar-brand d-flex align-items-center justify-content-center">
+    <c-sidebar-brand [routerLink]="['/']">
+      <svg cIcon class="sidebar-brand-full" name="logo-negative" height="40"></svg>
+      <svg cIcon class="sidebar-brand-narrow" name="signet" height="40"></svg>
+    </c-sidebar-brand>
+  </c-sidebar-header>
+
+  <c-sidebar-nav
+    [navItems]="navItems"
+    dropdownMode="close"
+  >
+  </c-sidebar-nav>
+
+  <!-- Bouton déconnexion -->
+  <div class="sidebar-footer border-top">
+    <button class="btn btn-link text-decoration-none w-100 py-3 d-flex align-items-center justify-content-center" (click)="logout()">
+      <svg cIcon name="cilAccountLogout" size="lg" class="me-2 text-danger"></svg>
+      <span class="text-danger">Déconnexion</span>
+    </button>
+  </div>
+
+  <c-sidebar-toggler
+    toggle="unfoldable"
+    cSidebarToggle="sidebar1"
+    class="d-none d-lg-flex"
+    (click)="toggleSidebarUnfoldable()"
+  />
+</c-sidebar>
+
+<!--main-->
+<div class="wrapper d-flex flex-column min-vh-100 bg-light dark:bg-transparent">
+  <!--app-header-->
+  <app-default-header
+    [cShadowOnScroll]="'sm'"
+    class="mb-4 d-print-none header header-sticky p-0 shadow-sm"
+    position="sticky"
+    sidebarId="sidebar1"
+  />
+  <!--app-body-->
+  <div class="body flex-grow-1">
+    <c-container breakpoint="lg" class="h-auto px-4">
+      <router-outlet />
+    </c-container>
+  </div>
+  <!--app footer-->
+  <app-default-footer />
+</div>

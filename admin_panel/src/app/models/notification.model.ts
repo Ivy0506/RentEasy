@@ -1,0 +1,63 @@
+export enum NotificationType {
+  // Super Admin Notifications
+  NEW_USER_REGISTRATION = 'NEW_USER_REGISTRATION',
+  NEW_VEHICLE_ADDED = 'NEW_VEHICLE_ADDED',
+  RESERVATION_CREATED = 'RESERVATION_CREATED',
+  RESERVATION_MODIFIED = 'RESERVATION_MODIFIED',
+  RESERVATION_CANCELLED = 'RESERVATION_CANCELLED',
+  CLIENT_ISSUE_REPORTED = 'CLIENT_ISSUE_REPORTED',
+  VEHICLE_RETURN_DELAYED = 'VEHICLE_RETURN_DELAYED',
+  ROLE_PERMISSION_CHANGED = 'ROLE_PERMISSION_CHANGED',
+  PAYMENT_RECEIVED = 'PAYMENT_RECEIVED',
+  PAYMENT_FAILED = 'PAYMENT_FAILED',
+  PAYMENT_REFUNDED = 'PAYMENT_REFUNDED',
+  NEW_AGENCY_ADDED = 'NEW_AGENCY_ADDED',
+  NEW_ADMIN_ADDED = 'NEW_ADMIN_ADDED',
+  VEHICLE_STATUS_CHANGED = 'VEHICLE_STATUS_CHANGED',
+
+  // Admin Agence Notifications
+  NEW_CLIENT_REGISTRATION = 'NEW_CLIENT_REGISTRATION',
+  NEW_AGENCY_RESERVATION = 'NEW_AGENCY_RESERVATION',
+  AGENCY_RESERVATION_MODIFIED = 'AGENCY_RESERVATION_MODIFIED',
+  AGENCY_RESERVATION_CANCELLED = 'AGENCY_RESERVATION_CANCELLED',
+  VEHICLE_RETURN_TODAY = 'VEHICLE_RETURN_TODAY',
+  AGENCY_VEHICLE_ISSUE = 'AGENCY_VEHICLE_ISSUE',
+  VEHICLE_MAINTENANCE_STARTED = 'VEHICLE_MAINTENANCE_STARTED',
+  VEHICLE_MAINTENANCE_COMPLETED = 'VEHICLE_MAINTENANCE_COMPLETED',
+  NEW_AGENCY_VEHICLE = 'NEW_AGENCY_VEHICLE',
+  AGENCY_PAYMENT_RECEIVED = 'AGENCY_PAYMENT_RECEIVED',
+  CLIENT_SUPPORT_REQUEST = 'CLIENT_SUPPORT_REQUEST'
+}
+
+export enum NotificationRole {
+  SUPER_ADMIN = 'SUPER_ADMIN',
+  ADMIN_AGENCE = 'ADMIN_AGENCE'
+}
+
+export interface NotificationConfig {
+  type: NotificationType;
+  description: string;
+  defaultRecipient: NotificationRole;
+  exampleTrigger: string;
+  enabled: boolean;
+}
+
+export interface Notification {
+  id: string;
+  userId: string;
+  type: NotificationType;
+  role: NotificationRole;
+  title: string;
+  message: string;
+  relatedId?: string;
+  createdAt: Date;
+  read: boolean;
+  agencyId?: string;
+}
+
+export interface NotificationPreferences {
+  id: string;
+  role: NotificationRole;
+  agencyId?: string;
+  enabledNotifications: NotificationType[];
+} 

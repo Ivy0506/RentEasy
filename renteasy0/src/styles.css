@@ -1,0 +1,759 @@
+/* You can add global styles to this file, and also import other style files */
+
+@import url('https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css');
+@import url('https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css');
+
+:root {
+  /* Palette de couleurs principale */
+  --primary-color: #3b82f6;
+  --primary-dark: #2563eb;
+  --primary-light: #dbeafe;
+  --secondary-color: #0f172a;
+  --accent-color: #f59e0b;
+  --accent-dark: #d97706;
+  --accent-light: #fef3c7;
+  
+  /* Couleurs sémantiques */
+  --success-color: #10b981;
+  --success-light: #d1fae5;
+  --danger-color: #ef4444;
+  --danger-light: #fee2e2;
+  --warning-color: #f59e0b;
+  --warning-light: #fef3c7;
+  --info-color: #3b82f6;
+  --info-light: #dbeafe;
+  
+  /* Texte et fond */
+  --text-primary: #1e293b;
+  --text-secondary: #64748b;
+  --text-light: #94a3b8;
+  --text-white: #ffffff;
+  
+  --bg-primary: #ffffff;
+  --bg-secondary: #f8fafc;
+  --bg-light: #f1f5f9;
+  --bg-dark: #0f172a;
+  
+  /* Bordures et ombres */
+  --border-color: #e2e8f0;
+  --border-radius-sm: 0.375rem;
+  --border-radius-md: 0.75rem;
+  --border-radius-lg: 1rem;
+  --border-radius-xl: 1.5rem;
+  
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-normal: 250ms ease;
+  --transition-slow: 350ms ease;
+  
+  /* Espacements */
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+
+  --navbar-height: 80px;
+}
+
+body {
+  margin: 0;
+  padding-top: 120px !important;
+  min-height: 100vh;
+  background: var(--bg-secondary);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  line-height: 1.6;
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  width: 100%;
+  padding: 0;
+}
+
+.bg-gradient-primary {
+  background: var(--primary-gradient) !important;
+}
+
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1030;
+  height: 80px;
+  background: white !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  margin-bottom: 0 !important;
+}
+
+.navbar-brand span {
+  color: var(--primary-color);
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.navbar-brand img {
+  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+}
+
+.nav-btn {
+  border-radius: 24px !important;
+  padding: 0.4rem 1.2rem !important;
+  margin: 0 0.2rem;
+  transition: background 0.2s, color 0.2s;
+  font-weight: 500;
+}
+
+.nav-btn.login {
+  background: #232323;
+  color: #fff !important;
+  border: none;
+}
+.nav-btn.login:hover {
+  background: #444;
+  color: #fff !important;
+}
+
+.nav-btn.register {
+  background: var(--primary-color);
+  color: #fff !important;
+  border: none;
+}
+.nav-btn.register:hover {
+  background: #ffb347;
+  color: #232323 !important;
+}
+
+.dropdown-menu {
+  border-radius: 12px;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+}
+
+.auth-container {
+  max-width: 400px;
+  margin: 40px auto;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+  padding: 2rem 2.5rem;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+  border: none;
+  color: var(--text-white);
+  box-shadow: 0 2px 4px rgba(59, 130, 246, 0.2);
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(59, 130, 246, 0.3);
+}
+
+.form-label {
+  font-weight: 500;
+}
+
+.text-danger {
+  font-size: 0.95em;
+}
+
+.home-hero {
+  background: linear-gradient(90deg, #fffbe6 0%, #fff 100%);
+  border-radius: 18px;
+  box-shadow: 0 2px 24px rgba(0,0,0,0.06);
+  margin-bottom: 2rem;
+  position: relative;
+  overflow: hidden;
+  min-height: 420px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.home-hero .hero-content {
+  position: relative;
+  z-index: 2;
+  text-align: left;
+  max-width: 50%;
+  margin-left: 3rem;
+}
+
+.home-hero .hero-img {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  max-width: 48%;
+  z-index: 1;
+  opacity: 1;
+  border-radius: 0 0 18px 0;
+}
+
+.card {
+  background: var(--bg-primary);
+  border-radius: var(--border-radius-lg);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-md);
+  transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+  overflow: hidden;
+  margin-bottom: 2rem;
+  padding: 1.2rem 1.5rem;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+.card-body {
+  padding: 1.2rem 1.5rem;
+}
+
+.btn, .form-control, .form-select {
+  border-radius: 0.5rem !important;
+}
+
+.btn {
+  padding: 0.625rem 1.25rem;
+  border-radius: var(--border-radius-md);
+  font-weight: 500;
+  transition: all var(--transition-normal);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 120%;
+  height: 120%;
+  background: rgba(255, 255, 255, 0.2);
+  transform: translate(-50%, -50%) scale(0);
+  border-radius: 50%;
+  transition: transform 0.5s;
+}
+
+.btn:active::after {
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 0;
+}
+
+.btn-primary, .btn-success, .btn-danger {
+  box-shadow: 0 2px 8px rgba(64,81,181,0.08);
+}
+
+input[type="date"], input[type="number"], input[type="text"], input[type="email"], input[type="password"], select, textarea {
+  margin-bottom: 1rem;
+  padding: 0.7rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--secondary-color);
+  font-weight: 600;
+  line-height: 1.2;
+  margin-bottom: 1rem;
+}
+
+.alert {
+  border-radius: 0.5rem;
+  margin-top: 1rem;
+}
+
+.navbar, .navbar-brand, .navbar-nav .nav-link {
+  border-radius: 0.5rem;
+}
+
+.row, .col, .container {
+  margin-bottom: 0.5rem;
+}
+
+.container, .container-fluid {
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+}
+
+.card-title {
+  font-weight: 600;
+}
+
+.how-works-section {
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 2px 24px rgba(0,0,0,0.06);
+  padding: 2.5rem 1rem;
+  margin: 3rem 0;
+}
+.how-works-step {
+  text-align: center;
+  padding: 1.5rem 1rem;
+}
+.how-works-step .icon {
+  font-size: 2.5rem;
+  color: var(--primary-color);
+  background: #fffbe6;
+  border-radius: 50%;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  display: inline-block;
+  border: 2px dashed var(--primary-color);
+}
+.how-works-step h5 {
+  font-weight: bold;
+  margin-top: 1rem;
+}
+.how-works-step p {
+  color: #444;
+  font-size: 1.05rem;
+}
+
+.hero-banner {
+  display: flex;
+  align-items: center;
+  min-height: 440px;
+  background: #f7f7f7;
+  border-radius: 0 0 32px 32px;
+  overflow: hidden;
+  position: relative;
+}
+.hero-image-bg {
+  position: relative;
+  flex: 1;
+  min-width: 350px;
+  min-height: 350px;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+.hero-orange-bg {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 90%;
+  height: 80%;
+  background: linear-gradient(120deg, #ff9900 60%, #ffb347 100%);
+  border-radius: 0 0 0 120px;
+  z-index: 1;
+}
+.hero-img-car {
+  position: relative;
+  z-index: 2;
+  max-width: 420px;
+  width: 100%;
+  height: auto;
+  margin-right: 3rem;
+  margin-bottom: 1.5rem;
+  filter: drop-shadow(0 8px 32px rgba(0,0,0,0.18));
+}
+.hero-road {
+  position: absolute;
+  right: 60px;
+  bottom: 0;
+  width: 220px;
+  height: 100px;
+  background: repeating-linear-gradient(
+    120deg,
+    #fff 0 10px,
+    #ff9900 10px 30px
+  );
+  opacity: 0.18;
+  border-radius: 60px 0 0 0;
+  z-index: 2;
+}
+
+/* Reset et styles de base */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Typographie */
+h1, h2, h3, h4, h5, h6 {
+  color: var(--secondary-color);
+  font-weight: 600;
+  line-height: 1.2;
+  margin-bottom: 1rem;
+}
+
+/* Conteneurs */
+.container {
+  max-width: 1800px !important;
+  width: 95% !important;
+  margin: 0 auto;
+  padding: 2rem 15px;
+}
+
+/* Cartes */
+.card {
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* Boutons */
+.btn {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  border: none;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background-color: var(--primary-color);
+  color: white;
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-dark);
+}
+
+/* Formulaires */
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-control {
+  width: 100%;
+  padding: 0.75rem;
+  border: 2px solid var(--border-color);
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+}
+
+/* Grille responsive */
+.grid {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+}
+
+/* Utilitaires */
+.text-center { text-align: center; }
+.mt-1 { margin-top: 0.5rem; }
+.mt-2 { margin-top: 1rem; }
+.mt-3 { margin-top: 1.5rem; }
+.mb-1 { margin-bottom: 0.5rem; }
+.mb-2 { margin-bottom: 1rem; }
+.mb-3 { margin-bottom: 1.5rem; }
+
+/* Animations */
+.fade-in {
+  animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Media Queries */
+@media (max-width: 768px) {
+  .container {
+    padding: 0 0.5rem;
+  }
+  
+  .btn {
+    width: 100%;
+  }
+}
+
+/* Navbar styles */
+.navbar {
+  background: white;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  padding: 1rem 0;
+}
+
+.navbar-brand {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--primary-color);
+}
+
+.nav-link {
+  color: var(--text-color);
+  text-decoration: none;
+  padding: 0.5rem 1rem;
+  transition: color 0.3s ease;
+}
+
+.nav-link:hover {
+  color: var(--primary-color);
+}
+
+/* Liste styles */
+.list-group {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.list-group-item {
+  padding: 1rem;
+  border: 1px solid var(--border-color);
+  background: white;
+}
+
+/* Alertes */
+.alert {
+  padding: 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+}
+
+.alert-success {
+  background-color: #ecfdf5;
+  border: 1px solid #d1fae5;
+  color: var(--success-color);
+}
+
+.alert-danger {
+  background-color: #fee2e2;
+  border: 1px solid #fecaca;
+  color: var(--danger-color);
+}
+
+/* Badges */
+.badge {
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.badge-primary {
+  background-color: var(--primary-color);
+  color: white;
+}
+
+/* Spinners */
+.spinner-border {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border: 0.2em solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spinner-border 0.75s linear infinite;
+}
+
+@keyframes spinner-border {
+  to { transform: rotate(360deg); }
+}
+
+/* Styles de base améliorés */
+body {
+  background: var(--bg-secondary);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  line-height: 1.6;
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Améliorations des cartes */
+.card {
+  background: var(--bg-primary);
+  border-radius: var(--border-radius-lg);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-md);
+  transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+  overflow: hidden;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Boutons modernisés */
+.btn {
+  padding: 0.625rem 1.25rem;
+  border-radius: var(--border-radius-md);
+  font-weight: 500;
+  transition: all var(--transition-normal);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 120%;
+  height: 120%;
+  background: rgba(255, 255, 255, 0.2);
+  transform: translate(-50%, -50%) scale(0);
+  border-radius: 50%;
+  transition: transform 0.5s;
+}
+
+.btn:active::after {
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 0;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+  border: none;
+  color: var(--text-white);
+  box-shadow: 0 2px 4px rgba(59, 130, 246, 0.2);
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(59, 130, 246, 0.3);
+}
+
+/* Formulaires élégants */
+.form-control {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-md);
+  transition: all var(--transition-normal);
+  background: var(--bg-primary);
+}
+
+.form-control:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px var(--primary-light);
+  outline: none;
+}
+
+/* Animations améliorées */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-in-up {
+  animation: fadeInUp var(--transition-normal);
+}
+
+/* Add proper spacing for main content */
+main {
+  padding-top: 6rem; /* This accounts for the fixed navbar height */
+}
+
+/* Ensure the page takes full width */
+body {
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+}
+
+/* Adjust spacing for all pages with vehicle listings */
+.vehicules-container {
+  margin-top: 4rem;
+}
+
+/* Ensure proper spacing for section titles */
+h1, .h1 {
+  margin-bottom: 2rem;
+  padding-top: 1rem;
+}
+
+/* Page specific containers */
+.vehicules-container,
+.profile-container,
+.auth-container,
+.reservation-container,
+.messages-container {
+  padding-top: 2rem;
+}
+
+/* Section titles spacing */
+h1, .h1 {
+  margin-bottom: 2rem;
+  font-size: 2.25rem;
+  font-weight: 600;
+}
+
+/* Card spacing */
+.card {
+  margin-bottom: 2rem;
+}
+
+/* Alert spacing */
+.alert {
+  margin-bottom: 2rem;
+}
+
+/* Form spacing */
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+/* Filter section spacing */
+.filters-section {
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+/* Category section spacing */
+.category-section {
+  margin-bottom: 3rem;
+  padding: 2rem;
+  background: white;
+  border-radius: 8px;
+}
+
+/* Vehicle card spacing */
+.vehicle-card {
+  height: 100%;
+  margin-bottom: 1.5rem;
+}
+
+/* Pagination spacing */
+.pagination {
+  margin-top: 3rem;
+  margin-bottom: 2rem;
+}

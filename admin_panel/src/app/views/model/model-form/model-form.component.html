@@ -1,0 +1,46 @@
+<div class="modal-content">
+  <div class="modal-header">
+    <h5 class="modal-title">{{ selectedModel ? 'Modifier le modèle' : 'Ajouter un modèle' }}</h5>
+    <button type="button" class="btn-close" (click)="onCancel()"></button>
+  </div>
+  <div class="modal-body">
+    <form (ngSubmit)="onSubmit()">
+      <div class="mb-3">
+        <label for="nom" class="form-label">Nom</label>
+        <input 
+          type="text" 
+          class="form-control" 
+          [ngClass]="{'is-invalid': errors['nom']}"
+          id="nom" 
+          [(ngModel)]="model.nom" 
+          name="nom" 
+          required
+        >
+        <div *ngIf="errors['nom']" class="invalid-feedback">
+          {{ errors['nom'] }}
+        </div>
+      </div>
+      <div class="mb-3">
+        <label for="marqueId" class="form-label">Marque</label>
+        <select 
+          class="form-select" 
+          [ngClass]="{'is-invalid': errors['marqueId']}"
+          id="marqueId" 
+          [(ngModel)]="model.marqueId" 
+          name="marqueId" 
+          required
+        >
+          <option value="">Sélectionner une marque</option>
+          <option *ngFor="let marque of marques" [value]="marque.id">{{ marque.nom }}</option>
+        </select>
+        <div *ngIf="errors['marqueId']" class="invalid-feedback">
+          {{ errors['marqueId'] }}
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="onCancel()">Annuler</button>
+        <button type="submit" class="btn btn-primary">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div> 

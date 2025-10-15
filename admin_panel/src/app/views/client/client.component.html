@@ -1,0 +1,181 @@
+<div class="container card p-3">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h4 class="card-title mb-0" style="color: #222; font-weight: bold;">
+      <i class="bi bi-people me-2"></i>Liste des Clients
+    </h4>
+  </div>
+
+  <div class="card-body">
+    <!-- Success/Error Messages -->
+    <div *ngIf="successMessage" class="alert alert-success">
+      <i class="bi bi-check-circle me-2"></i>{{ successMessage }}
+    </div>
+    <div *ngIf="errorMessage" class="alert alert-danger">
+      <i class="bi bi-exclamation-triangle me-2"></i>{{ errorMessage }}
+    </div>
+
+    <!-- Loading Spinner -->
+    <div *ngIf="isLoading" class="text-center my-4">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Chargement...</span>
+      </div>
+      <p class="mt-2">Chargement des clients...</p>
+    </div>
+
+    <!-- Search and Filter Bar -->
+    <div class="row mb-4 g-3">
+      <div class="col-md-3">
+        <div class="search-box">
+          <input type="text" class="form-control" placeholder="Rechercher un client..." [(ngModel)]="searchTerm" (ngModelChange)="applyFilters()">
+        </div>
+      </div>
+      <div class="col-md-3">
+        <button class="btn btn-outline-secondary w-100" (click)="resetSearch()">
+          <i class="bi bi-arrow-counterclockwise"></i> Réinitialiser
+        </button>
+      </div>
+    </div>
+
+    <!-- Table Container -->
+    <div class="table-responsive" style="margin: 0 -1.5rem;">
+      <table class="table table-bordered table-hover align-middle" style="margin-bottom: 0;">
+        <thead>
+          <tr style="background-color: #f8f9fa;">
+            <th style="width: 80px; padding: 1rem;">Photo</th>
+            <th style="width: 200px; padding: 1rem;">Nom</th>
+            <th style="width: 250px; padding: 1rem;">Email</th>
+            <th style="width: 150px; padding: 1rem;">Téléphone</th>
+            <th style="width: 150px; padding: 1rem;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let client of filteredClients">
+            <td>
+              <div class="client-avatar">
+                {{ (client.prenom + ' ' + client.nom).substring(0, 2).toUpperCase() }}
+              </div>
+            </td>
+            <td>{{ client.prenom }} {{ client.nom }}</td>
+            <td>{{ client.email }}</td>
+            <td>{{ client.telephone }}</td>
+            <td>
+              <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-info" (click)="viewClientDetails(client)">
+                  <i class="bi bi-eye"></i>
+                </button>
+                <button class="btn btn-sm btn-danger" (click)="deleteClient(client.id)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="filteredClients.length === 0">
+            <td colspan="5" class="text-center py-4">Aucun client trouvé</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Manage Client Modal -->
+<app-manage-client 
+  *ngIf="showManageModal"
+  [client]="selectedClient"
+  [showModal]="showManageModal"
+  (closeModal)="handleModalClose($event)">
+</app-manage-client>
+
+<!-- Image Modal -->
+<div class="modal fade" [class.show]="showImageModal" [style.display]="showImageModal ? 'block' : 'none'" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-image me-2"></i>
+          {{ selectedImageTitle }}
+        </h5>
+        <button type="button" class="btn-close" (click)="closeImageModal()"></button>
+      </div>
+      <div class="modal-body text-center p-0">
+        <img *ngIf="selectedImage" [src]="selectedImage" alt="Image en plein écran" class="img-fluid full-image">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeImageModal()">
+          <i class="bi bi-x-circle me-1"></i>Fermer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showImageModal"></div>
+
+<style>
+.client-avatar {
+  width: 40px;
+  height: 40px;
+  background-color: #3f51b5;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.search-box {
+  position: relative;
+}
+
+.search-box input {
+  padding-left: 2.5rem;
+}
+
+.search-box::before {
+  content: '\F52A';
+  font-family: 'bootstrap-icons';
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #6c757d;
+}
+</style>
+
+<!-- Client Details Modal -->
+<div class="modal fade show d-block" tabindex="-1" *ngIf="selectedClient" style="background: rgba(0,0,0,0.4);">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Détails du Client</h5>
+        <button type="button" class="btn-close" (click)="closeClientDetails()"></button>
+      </div>
+      <div class="modal-body">
+        <div class="d-flex align-items-center mb-4">
+          <div class="client-avatar me-3">
+            {{ (selectedClient.prenom + ' ' + selectedClient.nom).substring(0, 2).toUpperCase() }}
+          </div>
+          <div>
+            <h4 class="mb-1">{{ selectedClient.prenom }} {{ selectedClient.nom }}</h4>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="fw-bold">Email</label>
+          <p>{{ selectedClient.email }}</p>
+        </div>
+        <div class="mb-3">
+          <label class="fw-bold">Téléphone</label>
+          <p>{{ selectedClient.telephone }}</p>
+        </div>
+        <div class="mb-3">
+          <label class="fw-bold">Adresse</label>
+          <p>{{ selectedClient.adresse || 'Non renseignée' }}</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeClientDetails()">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>

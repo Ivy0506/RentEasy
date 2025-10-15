@@ -1,0 +1,52 @@
+<div class="container mt-4">
+  <h1 class="mb-4">Nos Véhicules par Catégorie</h1>
+
+  <!-- Message d'erreur -->
+  <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+
+  <!-- État de chargement -->
+  <div *ngIf="loading" class="text-center my-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+  </div>
+
+  <!-- Liste des catégories et leurs véhicules -->
+  <div *ngFor="let categorie of categories" class="mb-5">
+    <div class="category-section">
+      <h2 class="mb-4">{{ categorie.nom }}</h2>
+      
+      <!-- Message si aucun véhicule dans la catégorie -->
+      <div *ngIf="!vehiculesByCategorie[categorie.id]?.length" class="alert alert-info">
+        Aucun véhicule disponible dans cette catégorie.
+      </div>
+
+      <!-- Grille de véhicules -->
+      <div *ngIf="vehiculesByCategorie[categorie.id]?.length" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        <div *ngFor="let vehicule of vehiculesByCategorie[categorie.id]" class="col">
+          <div class="card h-100">
+            <img [src]="vehicule.imageUrl" class="card-img-top" [alt]="getVehiculeAltText(vehicule)">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start">
+                <h5 class="card-title">{{ getMarqueName(vehicule) }} {{ getModeleName(vehicule) }}</h5>
+                <button class="btn btn-link p-0" (click)="toggleFavori(vehicule.id)">
+                  <i class="bi" [class.bi-heart-fill]="isFavori(vehicule.id)" [class.bi-heart]="!isFavori(vehicule.id)"></i>
+                </button>
+              </div>
+              <ul class="list-unstyled">
+                <li><i class="bi bi-calendar"></i> {{ vehicule.annee }}</li>
+                <li><i class="bi bi-fuel-pump"></i> {{ vehicule.carburant }}</li>
+                <li><i class="bi bi-gear"></i> {{ vehicule.transmission }}</li>
+                <li><i class="bi bi-speedometer2"></i> {{ vehicule.kilometrage }} km</li>
+              </ul>
+              <div class="d-flex justify-content-between align-items-center mt-3">
+                <span class="h5 mb-0">{{ vehicule.tarifJournalier }} DT/jour</span>
+                <a [routerLink]="['/vehicules', vehicule.id]" class="btn btn-primary">Voir détails</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div> 

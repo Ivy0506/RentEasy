@@ -1,0 +1,37 @@
+<div class="message-list-container">
+  <div class="header-actions">
+    <h2>Messages</h2>
+    <button class="new-message-button" (click)="openNewMessageModal()">
+      Nouveau message
+    </button>
+  </div>
+
+  <div class="tabs">
+    <button (click)="loadSentMessages()" class="tab-button">Messages envoyés</button>
+    <button (click)="loadReceivedMessages()" class="tab-button">Messages reçus</button>
+    <button *ngIf="isSuperAdmin" (click)="loadSuperAdminMessages()" class="tab-button">
+      Messages super admin
+    </button>
+  </div>
+
+  <div class="messages-content">
+    <div *ngIf="messages.length === 0" class="no-messages">
+      Aucun message à afficher.
+    </div>
+
+    <div *ngFor="let message of messages" class="message-item" (click)="openConversation(message)">
+      <div class="message-header">
+        <ng-container *ngIf="message.expediteur">
+          <span class="sender">{{ message.expediteur.prenom }} {{ message.expediteur.nom }} ({{ message.expediteur.role }})</span>
+        </ng-container>
+        <ng-container *ngIf="!message.expediteur">
+          <span class="sender">Expéditeur inconnu</span>
+        </ng-container>
+        <span class="date">{{ message.dateEnvoi | date:'short' }}</span>
+      </div>
+      <div class="subject">{{ message.sujet || 'Sans sujet' }}</div>
+      <div class="preview">{{ message.contenu | slice:0:100 }}...</div>
+    </div>
+  </div>
+</div>
+

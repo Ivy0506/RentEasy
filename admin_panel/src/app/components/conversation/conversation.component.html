@@ -1,0 +1,37 @@
+<div class="conversation-container">
+  <button class="btn btn-secondary mb-3" [routerLink]="['/messages']" style="margin-bottom: 20px;">
+    ← Retour aux Messages
+  </button>
+  <h2>Conversation</h2>
+
+  <div *ngIf="errorMessage" class="alert alert-danger">
+    {{ errorMessage }}
+  </div>
+
+  <div class="messages-display">
+    <div *ngFor="let message of conversation" 
+         [class.sent]="message.expediteur?.id === currentUserId"
+         [class.received]="message.expediteur?.id !== currentUserId"
+         class="message-bubble">
+      <div class="message-header">
+        <ng-container *ngIf="message.expediteur">
+          <span class="sender">{{ message.expediteur.prenom }} {{ message.expediteur.nom }} ({{ message.expediteur.role }})</span>
+        </ng-container>
+        <ng-container *ngIf="!message.expediteur">
+          <span class="sender">Expéditeur inconnu</span>
+        </ng-container>
+        <span class="date">{{ message.dateEnvoi | date:'short' }}</span>
+      </div>
+      <div class="content">{{ message.contenu }}</div>
+    </div>
+  </div>
+
+  <div class="reply-form">
+    <textarea [(ngModel)]="newMessage" 
+              placeholder="Écrivez votre message..."
+              rows="3"></textarea>
+    <button (click)="sendReply()" class="send-button" [disabled]="!newMessage.trim()">
+      Envoyer
+    </button>
+  </div>
+</div> 

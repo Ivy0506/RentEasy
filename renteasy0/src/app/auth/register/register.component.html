@@ -1,0 +1,88 @@
+<div class="auth-container">
+  <h2 class="mb-4 text-center">Inscription</h2>
+  <form #registerForm="ngForm" (ngSubmit)="onSubmit()">
+    <div *ngIf="errorMsg" class="alert alert-danger">{{ errorMsg }}</div>
+    <div class="mb-3">
+      <label for="role" class="form-label">Type de compte</label>
+      <select id="role" name="role" class="form-select" required [(ngModel)]="role" #roleInput="ngModel">
+        <option value="client">Client</option>
+        <option value="admin_agence">Admin Agence</option>
+      </select>
+    </div>
+    <div class="mb-3">
+      <label for="nom" class="form-label">Nom</label>
+      <input type="text" id="nom" name="nom" class="form-control" required [(ngModel)]="nom" #nomInput="ngModel">
+      <div *ngIf="nomInput.invalid && nomInput.touched" class="text-danger">Nom requis</div>
+    </div>
+    <div class="mb-3">
+      <label for="prenom" class="form-label">Prénom</label>
+      <input type="text" id="prenom" name="prenom" class="form-control" required [(ngModel)]="prenom" #prenomInput="ngModel">
+      <div *ngIf="prenomInput.invalid && prenomInput.touched" class="text-danger">Prénom requis</div>
+    </div>
+    <div class="mb-3">
+      <label for="email" class="form-label">Email</label>
+      <input type="email" id="email" name="email" class="form-control" required [(ngModel)]="email" #emailInput="ngModel">
+      <div *ngIf="emailInput.invalid && emailInput.touched" class="text-danger">Email requis</div>
+    </div>
+    <div class="mb-3">
+      <label for="motDePasse" class="form-label">Mot de passe</label>
+      <input type="password" id="motDePasse" name="motDePasse" class="form-control" required [(ngModel)]="motDePasse" #mdpInput="ngModel">
+      <div *ngIf="mdpInput.invalid && mdpInput.touched" class="text-danger">Mot de passe requis</div>
+    </div>
+    <div class="mb-3" *ngIf="role === 'client' || role === 'admin_agence'">
+      <label for="telephone" class="form-label">Téléphone</label>
+      <input type="text" id="telephone" name="telephone" class="form-control" required [(ngModel)]="telephone" #telInput="ngModel">
+    </div>
+    <div class="mb-3" *ngIf="role === 'client' || role === 'admin_agence'">
+      <label for="adresse" class="form-label">Adresse</label>
+      <input type="text" id="adresse" name="adresse" class="form-control" required [(ngModel)]="adresse" #adresseInput="ngModel">
+    </div>
+    <div class="mb-3" *ngIf="role === 'client' || role === 'admin_agence'">
+      <label for="codePostal" class="form-label">Code Postal</label>
+      <input type="number" id="codePostal" name="codePostal" class="form-control" required [(ngModel)]="codePostal" #cpInput="ngModel">
+    </div>
+    <div class="mb-3" *ngIf="role === 'client'">
+      <label for="numeroPermis" class="form-label">Numéro de permis</label>
+      <input type="text" id="numeroPermis" name="numeroPermis" class="form-control" required [(ngModel)]="numeroPermis" #permisInput="ngModel">
+    </div>
+    <div class="mb-3" *ngIf="role === 'client'">
+      <label for="dateDelivrancePermis" class="form-label">Date de délivrance du permis</label>
+      <input type="date" id="dateDelivrancePermis" name="dateDelivrancePermis" class="form-control" required [(ngModel)]="dateDelivrancePermis" #dateDelivranceInput="ngModel">
+    </div>
+    <div class="mb-3" *ngIf="role === 'client'">
+      <label for="dateExpirationPermis" class="form-label">Date d'expiration du permis</label>
+      <input type="date" id="dateExpirationPermis" name="dateExpirationPermis" class="form-control" required [(ngModel)]="dateExpirationPermis" #dateExpirationInput="ngModel">
+    </div>
+    <div class="mb-3" *ngIf="role === 'admin_agence'">
+      <label for="matriculeFiscal" class="form-label">Matricule fiscal</label>
+      <input type="text" id="matriculeFiscal" name="matriculeFiscal" class="form-control" required [(ngModel)]="matriculeFiscal" #matriculeInput="ngModel">
+    </div>
+    <div class="mb-3" *ngIf="role === 'admin_agence'">
+      <label for="horairesOuverture" class="form-label">Horaires d'ouverture</label>
+      <input type="time" id="horairesOuverture" name="horairesOuverture" class="form-control" required [(ngModel)]="horairesOuverture" #ouvertureInput="ngModel">
+    </div>
+    <div class="mb-3" *ngIf="role === 'admin_agence'">
+      <label for="horairesFermeture" class="form-label">Horaires de fermeture</label>
+      <input type="time" id="horairesFermeture" name="horairesFermeture" class="form-control" required [(ngModel)]="horairesFermeture" #fermetureInput="ngModel">
+    </div>
+    <div class="mb-3" *ngIf="role === 'client' || role === 'admin_agence'">
+      <label for="ville" class="form-label">Ville</label>
+      <input type="text" id="ville" name="ville" class="form-control" required [(ngModel)]="ville" #villeInput="ngModel">
+    </div>
+    <div class="mb-3" *ngIf="role === 'client' || role === 'admin_agence'">
+      <label for="pays" class="form-label">Pays</label>
+      <input type="text" id="pays" name="pays" class="form-control" required [(ngModel)]="pays" #paysInput="ngModel">
+    </div>
+    <div class="mb-3" *ngIf="role === 'client' || role === 'admin_agence'">
+      <label for="image" class="form-label">Photo (URL)</label>
+      <input type="text" id="image" name="image" class="form-control" required [(ngModel)]="image" #imageInput="ngModel">
+    </div>
+    <button type="submit" class="btn btn-primary w-100" [disabled]="registerForm.invalid || loading">
+      <span *ngIf="!loading">S'inscrire</span>
+      <span *ngIf="loading"><span class="spinner-border spinner-border-sm"></span> Inscription...</span>
+    </button>
+    <div class="mt-3 text-center">
+      <span>Déjà un compte ? <a routerLink="/login">Connexion</a></span>
+    </div>
+  </form>
+</div>

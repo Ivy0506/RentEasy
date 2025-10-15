@@ -1,0 +1,117 @@
+<div class="container-fluid">
+  <div class="row mb-4">
+    <div class="col">
+      <h2>{{ title }}</h2>
+    </div>
+    <div class="col text-end">
+      <button class="btn btn-primary" (click)="openAddAgenceModal()">
+        <i class="bi bi-plus-circle"></i> Nouvelle Agence
+      </button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <div *ngIf="loading" class="text-center">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Chargement...</span>
+        </div>
+      </div>
+
+      <div *ngIf="error" class="alert alert-danger">
+        {{ error }}
+      </div>
+
+      <div *ngIf="!loading && !error">
+        <table class="table table-bordered table-hover" style="border-collapse: separate; border-spacing: 0; border-radius: 8px; overflow: hidden;">
+          <thead style="background-color: #757de8; color: white;">
+            <tr>
+              <th>Image</th>
+              <th>Nom</th>
+              <th>Email</th>
+              <th>Téléphone</th>
+              <th>Adresse</th>
+              <th>Ville</th>
+              <th>Admin Agence</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let agence of agences">
+              <td>
+                <img *ngIf="agence.image" [src]="getImageUrl(agence)" alt="Image agence" style="width: 48px; height: 48px; object-fit: cover; border-radius: 8px;">
+                <span *ngIf="!agence.image" class="text-muted"><i class="bi bi-building"></i></span>
+              </td>
+              <td>{{ agence.nom }}</td>
+              <td>{{ agence.email }}</td>
+              <td>{{ agence.telephone }}</td>
+              <td>{{ agence.adresse }}</td>
+              <td>{{ agence.ville }}</td>
+              <td>
+                {{ agence.adminAgence?.nom || agence.adminAgence?.email || 'Non assigné' }}
+              </td>
+              <td>
+                <span class="status-badge" [ngClass]="agence.actif ? 'active' : 'inactive'">
+                  {{ agence.actif ? 'Active' : 'Inactive' }}
+                </span>
+              </td>
+              <td class="table-actions">
+                <button class="btn btn-info btn-sm" (click)="openEditAgenceModal(agence)">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-danger btn-sm" (click)="openDeleteConfirmation(agence)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="agences.length === 0">
+              <td colspan="7" class="empty-state">
+                Aucune agence trouvée
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal for Add/Edit Agence -->
+<div class="modal fade show" tabindex="-1" style="display:block; background:rgba(0,0,0,0.5);" *ngIf="showModal">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ modalTitle }}</h5>
+        <button type="button" class="btn-close" (click)="closeModal({saved: false})"></button>
+      </div>
+      <div class="modal-body">
+        <app-agence-form
+          [agence]="selectedAgence"
+          [title]="modalTitle"
+          (close)="closeModal($event)">
+        </app-agence-form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade show" *ngIf="showConfirmModal" style="display: block;">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Confirmer la suppression</h5>
+        <button type="button" class="btn-close" (click)="showConfirmModal = false"></button>
+      </div>
+      <div class="modal-body">
+        Êtes-vous sûr de vouloir supprimer l'agence "{{ agenceToDelete?.nom }}" ?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showConfirmModal = false">Annuler</button>
+        <button type="button" class="btn btn-danger" (click)="deleteAgence()">Supprimer</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showConfirmModal"></div>

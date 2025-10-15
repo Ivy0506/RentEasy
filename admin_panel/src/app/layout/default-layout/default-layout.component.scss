@@ -1,0 +1,180 @@
+:host::ng-deep .ng-scrollbar {
+  --scrollbar-padding: 1px;
+  --scrollbar-size: 8px;
+  --scrollbar-thumb-color: rgba(255, 255, 255, 0.2);
+  --scrollbar-border-radius: 5px;
+  height: 100%;
+}
+
+:host::ng-deep .ng-scroll-content {
+  display: flex;
+  min-height: 100%;
+}
+
+/* Wider sidebar */
+:host .sidebar {
+  --cui-sidebar-bg: #4e68c2;
+  --cui-sidebar-width: 280px !important;
+  --cui-sidebar-brand-height: 4rem;
+  width: var(--cui-sidebar-width) !important;
+  min-width: var(--cui-sidebar-width) !important;
+}
+
+/* Adjust narrow sidebar state to be more readable */
+:host .sidebar.sidebar-narrow,
+:host .sidebar.sidebar-narrow-unfoldable {
+  --cui-sidebar-width: 16rem !important;
+  width: var(--cui-sidebar-width) !important;
+}
+
+/* Force sidebar to be visible and opaque */
+:host ::ng-deep .sidebar-nav {
+  width: 100% !important;
+  opacity: 1 !important;
+}
+
+/* Core sidebar navigation styles */
+:host .sidebar .nav-link {
+  color: #fff !important;
+  padding: .85rem 1.25rem;
+  margin: .25rem .75rem;
+  border-radius: 4px;
+  opacity: 1 !important;
+  visibility: visible !important;
+  font-size: 1rem !important;
+  display: flex !important;
+  align-items: center !important;
+  flex-direction: row !important;
+}
+
+:host .sidebar .nav-link:hover {
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  transition: all 0.3s ease;
+}
+
+:host .sidebar .nav-link.active {
+  background: #3f51b5;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+:host .sidebar .nav-group-items {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+/* Make section titles visible at all times */
+:host .sidebar .nav-title,
+:host ::ng-deep .sidebar-nav .nav-title,
+:host ::ng-deep c-sidebar-nav-title,
+:host ::ng-deep c-sidebar-nav .nav-title {
+  color: #fff !important;
+  padding: .85rem 1.25rem;
+  font-size: 1rem !important;
+  font-weight: 600;
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: block !important;
+  margin-top: 1.25rem !important;
+  margin-bottom: 0.75rem !important;
+  text-transform: uppercase !important;
+}
+
+.sidebar-footer-clickable {
+  cursor: pointer;
+}
+
+/* Override CoreUI collapsed sidebar behavior */
+:host .sidebar.sidebar-narrow-unfoldable:not(:hover) .nav-title,
+:host .sidebar.sidebar-narrow:not(:hover) .nav-title,
+:host ::ng-deep c-sidebar.sidebar-narrow-unfoldable:not(:hover) .nav-title,
+:host ::ng-deep c-sidebar.sidebar-narrow:not(:hover) .nav-title {
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: block !important;
+  color: #fff !important;
+}
+
+:host .sidebar.sidebar-narrow-unfoldable:not(:hover) .nav-link,
+:host .sidebar.sidebar-narrow:not(:hover) .nav-link,
+:host ::ng-deep c-sidebar.sidebar-narrow-unfoldable:not(:hover) c-sidebar-nav-link,
+:host ::ng-deep c-sidebar.sidebar-narrow:not(:hover) c-sidebar-nav-link {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* Additional overrides for CoreUI's sidebar */
+:host ::ng-deep .sidebar-nav .nav-item,
+:host ::ng-deep .sidebar-nav .nav-item .nav-link,
+:host ::ng-deep .sidebar-nav .nav-title,
+:host ::ng-deep .sidebar-nav .nav-group-toggle {
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: block !important;
+  color: #fff !important;
+}
+
+/* Force visibility for admin section */
+:host ::ng-deep .sidebar-nav .nav-title[ng-reflect-name="Administration"],
+:host ::ng-deep .sidebar-nav .nav-title[ng-reflect-name="Gestion"],
+:host ::ng-deep .sidebar-nav .nav-title[ng-reflect-name="Rapports"],
+:host ::ng-deep .sidebar-nav .nav-title[ng-reflect-name="Outils"],
+:host ::ng-deep .sidebar-nav .nav-title[ng-reflect-name="Utilisateur"] {
+  color: #fff !important;
+  font-weight: bold !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: block !important;
+  background-color: rgba(63, 81, 181, 0.5);
+  border-radius: 4px;
+  margin: 1rem 0.5rem 0.5rem 0.5rem !important;
+  padding: 0.75rem 1rem !important;
+}
+
+/* Force all icons to be visible */
+:host ::ng-deep .sidebar .nav-icon,
+:host ::ng-deep .sidebar-nav .nav-icon,
+:host ::ng-deep svg.nav-icon {
+  opacity: 1 !important;
+  visibility: visible !important;
+  color: #fff !important;
+  font-size: 1.15rem !important;
+  margin-right: 0.75rem !important;
+  margin-bottom: 0 !important;
+  display: inline-block !important;
+  vertical-align: middle !important;
+}
+
+/* Better spacing between items */
+:host ::ng-deep c-sidebar-nav-group {
+  margin-bottom: 0.5rem !important;
+}
+
+/* More visible icons */
+:host ::ng-deep svg.nav-icon {
+  opacity: 1 !important;
+  fill: rgba(255, 255, 255, 0.8) !important;
+}
+
+/* Fix for narrow sidebar */
+@media (max-width: 991.98px) {
+  :host .sidebar {
+    --cui-sidebar-width: 16rem !important;
+  }
+}
+
+/* ng-scrollbar css variables */
+//.cui-scrollbar {
+//  --scrollbar-border-radius: 7px;
+//  --scrollbar-padding: 1px;
+//  --scrollbar-viewport-margin: 0;
+//  --scrollbar-track-color: transparent;
+//  --scrollbar-wrapper-color: transparent;
+//  --scrollbar-thumb-color: rgba(0, 0, 0, 0.2);
+//  --scrollbar-thumb-hover-color: var(--scrollbar-thumb-color);
+//  --scrollbar-size: 5px;
+//  --scrollbar-hover-size: var(--scrollbar-size);
+//  --scrollbar-thumb-transition: height ease-out 150ms, width ease-out 150ms;
+//  --scrollbar-track-transition: height ease-out 150ms, width ease-out 150ms;
+//}

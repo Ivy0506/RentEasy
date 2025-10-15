@@ -1,0 +1,68 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Gestion des Modèles</h2>
+    <button class="btn btn-primary" (click)="openAddModelModal()">
+      <i class="bi bi-plus-circle"></i> Ajouter un modèle
+    </button>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div *ngIf="isLoading" class="text-center">
+    <div class="spinner-border" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+    {{ errorMessage }}
+    <button type="button" class="btn-close" (click)="errorMessage = null"></button>
+  </div>
+
+  <!-- Success Message -->
+  <div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+    {{ successMessage }}
+    <button type="button" class="btn-close" (click)="successMessage = null"></button>
+  </div>
+
+  <!-- Modeles Table -->
+  <div class="table-responsive" *ngIf="!isLoading">
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>Nom</th>
+          <th>Marque</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let modele of modeles">
+          <td>{{ modele.nom }}</td>
+          <td>{{ getMarqueName(modele.marqueId) }}</td>
+          <td>
+            <button class="btn btn-sm btn-primary me-2" (click)="openEditModelModal(modele)">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <button class="btn btn-sm btn-danger" (click)="onDeleteModele(modele.id)">
+              <i class="bi bi-trash"></i>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Model Form Modal -->
+  <div class="modal fade show" [class.d-block]="showManageModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+      <app-model-form
+        [selectedModel]="selectedModele"
+        [marques]="marques"
+        (saved)="saveModele($event)">
+      </app-model-form>
+    </div>
+  </div>
+
+  <!-- Modal Backdrop -->
+  <div class="modal-backdrop fade show" *ngIf="showManageModal"></div>
+</div> 
