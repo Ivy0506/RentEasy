@@ -10,12 +10,10 @@ Your system is now accessible through the following URL:
 
 Create or update your `.env` file with the following content:
 ```
-STRIPE_SECRET_KEY=sk_test_REDACTED
-STRIPE_PUBLIC_KEY=pk_test_REDACTED
+STRIPE_SECRET_KEY=YOUR_STRIPE_SECRET_KEY_HERE
+STRIPE_PUBLIC_KEY=YOUR_STRIPE_PUBLIC_KEY_HERE
 FRONTEND_URL=http://localhost:4200
-# Replace this with the actual webhook secret you get from Stripe
-STRIPE_WEBHOOK_SECRET=whsec_REDACTED
-```
+STRIPE_WEBHOOK_SECRET=YOUR_WEBHOOK_SECRET_HERE
 
 ### 2. Configure Webhook in Stripe Dashboard
 
